@@ -4,10 +4,10 @@
 //! do crate `embedded-graphics`, permitindo desenhar texto (usando a fonte
 //! embutida `FONT_6X10`) diretamente no framebuffer do GOP.
 
-use embedded_graphics::prelude::*;
-use embedded_graphics::mono_font::{ascii::FONT_6X10, MonoTextStyle};
-use embedded_graphics::text::Text;
+use embedded_graphics::mono_font::{ascii::FONT_6X10, MonoTextStyleBuilder};
 use embedded_graphics::pixelcolor::Rgb888;
+use embedded_graphics::prelude::*;
+use embedded_graphics::text::Text;
 use uefi::boot::ScopedProtocol;
 use uefi::proto::console::gop::{GraphicsOutput, PixelFormat};
 
@@ -52,13 +52,44 @@ impl Console {
     }
 
     /// Escreve uma string na tela, na posição (x, y).
+    /// O fundo de cada caractere é preenchido (preto) para evitar sobreposição.
     pub fn escrever(&mut self, texto: &str, x: i32, y: i32) -> Result<(), ConsoleErro> {
-        // Estilo de texto: fonte 6x10, cor branca.
-        let estilo = MonoTextStyle::new(&FONT_6X10, Rgb888::WHITE);
-        // Cria o objeto de texto e o desenha no console.
+        let estilo = MonoTextStyleBuilder::new()
+            .font(&FONT_6X10)
+            .text_color(Rgb888::WHITE)
+            .background_color(Rgb888::BLACK)
+            .build();
         let texto_grafico = Text::new(texto, Point::new(x, y), estilo);
         texto_grafico.draw(&mut *self)?;
         Ok(())
+    }
+
+    /// Limpa toda a tela com preto.
+    pub fn limpar(&mut self) {
+        let fbsize = self.fbstride * self.fbheight * 4;
+        // SAFETY: framebuffer válido durante a vida da tela.
+        let fb = unsafe { core::slice::from_raw_parts_mut(self.fbptr, fbsize) };
+        for b in fb.iter_mut() {
+            *b = 0;
+        }
+    }
+
+    /// Limpa uma faixa horizontal (em pixels) com preto.
+    pub fn limpar_faixa(&mut self, y_inicio: usize, altura: usize) {
+        let y_fim = core::cmp::min(y_inicio + altura, self.fbheight);
+        let y_inicio = core::cmp::min(y_inicio, self.fbheight);
+        let fbsize = self.fbstride * self.fbheight * 4;
+        // SAFETY: framebuffer válido durante a vida da tela.
+        let fb = unsafe { core::slice::from_raw_parts_mut(self.fbptr, fbsize) };
+        for y in y_inicio..y_fim {
+            let inicio = y * self.fbstride * 4;
+            let fim = inicio + self.fbwidth * 4;
+            if fim <= fbsize {
+                for b in fb[inicio..fim].iter_mut() {
+                    *b = 0;
+                }
+            }
+        }
     }
 }
 

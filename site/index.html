@@ -1,158 +1,124 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RustOS Beta v0.1 mai1</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RustOS Beta v0.1 mai2</title>
   <style>
     :root {
-      --bg: #0f0c29;
-      --card: rgba(255, 255, 255, 0.08);
-      --text: #e8e8f0;
-      --muted: #a0a0b8;
-      --accent1: #7f7fd5;
-      --accent2: #86a8e7;
-      --accent3: #9ad1e4;
+      --bg: #0b0f14;
+      --panel: #121821;
+      --text: #e6edf3;
+      --muted: #9fb0c0;
+      --accent: #f97316;
+      --line: #223042;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: linear-gradient(180deg, #0b0f14, #111827);
       color: var(--text);
-      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
-      background-attachment: fixed;
-      min-height: 100vh;
-      padding: 40px 20px;
+      line-height: 1.6;
     }
-
-    .container {
-      max-width: 860px;
-      margin: 0 auto;
-      text-align: center;
+    .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 64px; }
+    .card {
+      background: rgba(18, 24, 33, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
     }
-
-    h1 {
-      font-size: 2.8em;
-      margin: 0 0 10px;
-      background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 1.2em;
-      margin-bottom: 30px;
-    }
-
+    h1, h2, h3 { margin-top: 0; line-height: 1.2; }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    h2 { font-size: 1.2rem; color: #ffd7b5; margin-bottom: 12px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
     .badge {
       display: inline-block;
-      padding: 6px 14px;
-      border: 1px solid var(--accent2);
+      padding: 6px 10px;
+      border: 1px solid #7c2d12;
+      background: #2a1208;
+      color: #fdba74;
       border-radius: 999px;
-      color: var(--accent3);
-      font-size: 0.9em;
-      margin-bottom: 20px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
     }
-
-    .card {
-      background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 24px;
-      margin: 24px auto;
-      max-width: 700px;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-    }
-
-    h2 {
-      color: var(--accent2);
-      margin-top: 0;
-    }
-
-    ul { text-align: left; display: inline-block; padding-left: 20px; }
-
-    code {
-      background: rgba(0, 0, 0, 0.35);
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-family: "Courier New", monospace;
-      color: var(--accent3);
-    }
-
-    pre {
-      background: rgba(0, 0, 0, 0.35);
-      padding: 14px;
-      border-radius: 10px;
-      overflow-x: auto;
-      text-align: left;
-    }
-
-    pre code {
-      background: none;
-      padding: 0;
-      color: var(--text);
-    }
-
-    blockquote {
-      border-left: 4px solid var(--accent2);
-      margin: 20px 0;
-      padding: 10px 20px;
-      color: var(--muted);
-      font-style: italic;
-    }
-
     .highlight {
-      font-size: 1.5em;
-      letter-spacing: 2px;
-      color: var(--accent3);
-      font-weight: bold;
+      color: var(--accent);
+      font-weight: 700;
     }
-
-    footer {
-      margin-top: 40px;
-      color: var(--muted);
-      font-size: 0.9em;
+    code, pre {
+      font-family: inherit;
+      background: #0a1017;
+      border: 1px solid var(--line);
+      border-radius: 10px;
     }
-
-    @media (max-width: 600px) {
-      h1 { font-size: 2em; }
-      .card { padding: 16px; }
-    }
+    code { padding: 2px 6px; }
+    pre { padding: 16px; overflow-x: auto; margin: 0; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin: 6px 0; }
+    a { color: #fdba74; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 800px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .footer { margin-top: 8px; font-size: 0.95rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>RustOS Beta v0.1 mai1</h1>
-    <div class="badge">Bootloader UEFI em Rust</div>
-    <p class="subtitle">Iniciar Rust escreve na tela (via GOP) o texto:</p>
-    <h2 class="highlight">"Iniciar Rust mai1"</h2>
+  <main class="wrap">
+    <section class="card">
+      <div class="badge">100% Rust • UEFI • Microkernel</div>
+      <h1>RustOS Beta v0.1 mai2</h1>
+      <p class="muted">Sistema experimental em Rust com bootloader UEFI e microkernel Kerma.</p>
+      <p>Bootloader (primeiro espaço):</p>
+      <h2 class="highlight">"Iniciar Rust mai2"</h2>
+      <p>Após 3 segundos, o bootloader lê a ISO9660 (BlockIO), carrega o <code>kerma.r</code> e passa o controle total para o microkernel.</p>
+    </section>
 
-    <div class="card">
-      <h2>Estrutura do Projeto</h2>
+    <div class="grid">
+      <section class="card">
+        <h2>Kerma (segundo espaço)</h2>
+        <p>O <strong>Kerma</strong> é um microkernel 100% em Rust. Ele mostra na tela tudo o que faz em tempo real e, ao finalizar a inicialização, deixa o sistema rodando.</p>
+        <ul>
+          <li>Gerencia memória.</li>
+          <li>Agenda processos/threads.</li>
+          <li>Medeia comunicação entre componentes (IPC).</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>O que o Kerma não faz</h2>
+        <ul>
+          <li>Drivers de dispositivo (rede, vídeo, armazenamento).</li>
+          <li>Sistemas de arquivos e pilhas de protocolo.</li>
+          <li>Serviços de alto nível de criação/gerência de processos e políticas complexas.</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Fluxo de boot</h2>
       <ul>
-        <li><code>compile.sh</code> — compila o Rust e gera <code>EFI/BOOT/BOOTX64.EFI</code> e a ISO <code>RustOS-Beta.iso</code>.</li>
-        <li><code>.vscode/tasks.json</code> — task <em>Compilar e executar no QEMU</em> (Ctrl+Shift+B).</li>
-        <li><code>wiki/</code> — documentação da wiki, em português.</li>
+        <li><strong>UEFI</strong> inicia <code>EFI/BOOT/BOOTX64.EFI</code> (dentro do <code>rust.img</code>).</li>
+        <li>Bootloader exibe <code>Iniciar Rust mai2</code> e aguarda 3 segundos.</li>
+        <li>Bootloader lê a ISO9660 via BlockIO, carrega <code>\kerma.r</code> (raiz da ISO) e passa o controle total.</li>
+        <li>Kerma inicializa memória, IPC e escalonador, depois entra no loop do kernel.</li>
       </ul>
-    </div>
+    </section>
 
-    <div class="card">
-      <h2>Como compilar e criar a ISO</h2>
-      <pre><code>bash compile.sh</code></pre>
-    </div>
+    <section class="card">
+      <h2>Compilar e executar</h2>
+      <pre><code>bash compile.sh
+qemu-system-x86_64 \
+  -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+  -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_VARS_4M.fd \
+  -cdrom RustOS-Beta.iso \
+  -serial none \
+  -display gtk</code></pre>
+    </section>
 
-    <div class="card">
-      <h2>Como executar no QEMU</h2>
-      <p>Use a task do VS Code <em>Compilar e executar no QEMU</em>, ou rode manualmente:</p>
-      <pre><code>qemu-system-x86_64 -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_VARS_4M.fd -cdrom RustOS-Beta.iso -serial none -display gtk</code></pre>
-    </div>
-
-    <footer>Documentação completa na wiki: <a href="https://github.com/Rust-os1/RustOS.wiki.git">https://github.com/Rust-os1/RustOS.wiki.git</a></footer>
-  </div>
+    <p class="footer">RustOS Beta v0.1 mai2 — bootloader + Kerma microkernel.</p>
+  </main>
 </body>
 </html>

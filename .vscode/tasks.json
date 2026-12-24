@@ -7,7 +7,7 @@
       "command": "bash",
       "args": [
         "-c",
-        "bash compile.sh && qemu-system-x86_64 -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_VARS_4M.fd -cdrom RustOS-Beta.iso -serial none -display gtk"
+        "bash scripts/compile.sh && qemu-system-x86_64 -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_VARS_4M.fd -cdrom RustOS-Beta.iso -serial none -display gtk"
       ],
       "group": {
         "kind": "build",
