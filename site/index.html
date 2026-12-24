@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RustOS Beta v0.1 mai1</title>
+  <style>
+    :root {
+      --bg: #0f0c29;
+      --card: rgba(255, 255, 255, 0.08);
+      --text: #e8e8f0;
+      --muted: #a0a0b8;
+      --accent1: #7f7fd5;
+      --accent2: #86a8e7;
+      --accent3: #9ad1e4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.8em;
+      margin: 0 0 10px;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.2em;
+      margin-bottom: 30px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border: 1px solid var(--accent2);
+      border-radius: 999px;
+      color: var(--accent3);
+      font-size: 0.9em;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 24px auto;
+      max-width: 700px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    h2 {
+      color: var(--accent2);
+      margin-top: 0;
+    }
+
+    ul { text-align: left; display: inline-block; padding-left: 20px; }
+
+    code {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: "Courier New", monospace;
+      color: var(--accent3);
+    }
+
+    pre {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      text-align: left;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      color: var(--text);
+    }
+
+    blockquote {
+      border-left: 4px solid var(--accent2);
+      margin: 20px 0;
+      padding: 10px 20px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .highlight {
+      font-size: 1.5em;
+      letter-spacing: 2px;
+      color: var(--accent3);
+      font-weight: bold;
+    }
+
+    footer {
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 0.9em;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 2em; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>RustOS Beta v0.1 mai1</h1>
+    <div class="badge">Bootloader UEFI em Rust</div>
+    <p class="subtitle">Iniciar Rust escreve na tela (via GOP) o texto:</p>
+    <h2 class="highlight">"Iniciar Rust mai1"</h2>
+
+    <div class="card">
+      <h2>Estrutura do Projeto</h2>
+      <ul>
+        <li><code>compile.sh</code> — compila o Rust e gera <code>EFI/BOOT/BOOTX64.EFI</code> e a ISO <code>RustOS-Beta.iso</code>.</li>
+        <li><code>.vscode/tasks.json</code> — task <em>Compilar e executar no QEMU</em> (Ctrl+Shift+B).</li>
+        <li><code>wiki/</code> — documentação da wiki, em português.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Como compilar e criar a ISO</h2>
+      <pre><code>bash compile.sh</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>Como executar no QEMU</h2>
+      <p>Use a task do VS Code <em>Compilar e executar no QEMU</em>, ou rode manualmente:</p>
+      <pre><code>qemu-system-x86_64 -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_VARS_4M.fd -cdrom RustOS-Beta.iso -serial none -display gtk</code></pre>
+    </div>
+
+    <footer>Documentação completa na wiki: <a href="https://github.com/Rust-os1/RustOS.wiki.git">https://github.com/Rust-os1/RustOS.wiki.git</a></footer>
+  </div>
+</body>
+</html>
