@@ -8,7 +8,8 @@
 #   - usr/drivers/video.dr (visível na ISO): driver de vídeo separado
 #   - usr/drivers/ps_teclado.dr (visível na ISO): driver PS/2 teclado separado
 #   - usr/drivers/ps_mouse.dr (visível na ISO): driver PS/2 mouse separado
-#   - usr/bibliotecas/*.bib (visível na ISO): bibliotecas separadas (rge.bib, dm.bib, wm.bib)
+#   - usr/bibliotecas/*.bib (visível na ISO): bibliotecas separadas (rge.bib, fl.bib, dm.bib, wm.bib, im.bib, em.bib, ui.bib, il.bib)
+#   - usr/imagens/logo.png (visível na ISO): imagem exibida pela IL
 set -e
 
 # Sempre trabalhar no diretório raiz do projeto.
@@ -35,15 +36,20 @@ trap cleanup EXIT
 (cd usr && CARGO_TARGET_DIR="$TMP_TARGET/usr" cargo build --target x86_64-unknown-uefi)
 (cd usr/drivers/video && CARGO_TARGET_DIR="$TMP_TARGET/video" cargo build --target x86_64-unknown-uefi)
 (cd usr/bibliotecas/rge && CARGO_TARGET_DIR="$TMP_TARGET/rge" cargo build --target x86_64-unknown-uefi)
+(cd usr/bibliotecas/fl && CARGO_TARGET_DIR="$TMP_TARGET/fl" cargo build --target x86_64-unknown-uefi)
+(cd usr/bibliotecas/il && CARGO_TARGET_DIR="$TMP_TARGET/il" cargo build --target x86_64-unknown-uefi)
 (cd usr/bibliotecas/dm && CARGO_TARGET_DIR="$TMP_TARGET/dm" cargo build --target x86_64-unknown-uefi)
 (cd usr/bibliotecas/wm && CARGO_TARGET_DIR="$TMP_TARGET/wm" cargo build --target x86_64-unknown-uefi)
+(cd usr/bibliotecas/im && CARGO_TARGET_DIR="$TMP_TARGET/im" cargo build --target x86_64-unknown-uefi)
+(cd usr/bibliotecas/em && CARGO_TARGET_DIR="$TMP_TARGET/em" cargo build --target x86_64-unknown-uefi)
+(cd usr/bibliotecas/ui && CARGO_TARGET_DIR="$TMP_TARGET/ui" cargo build --target x86_64-unknown-uefi)
 
 (cd usr/drivers/ps_teclado && CARGO_TARGET_DIR="$TMP_TARGET/ps_teclado" cargo build --target x86_64-unknown-uefi)
 (cd usr/drivers/ps_mouse && CARGO_TARGET_DIR="$TMP_TARGET/ps_mouse" cargo build --target x86_64-unknown-uefi)
 
 # 2. Guardar apenas o binário gerado de cada componente na sua pasta restos/.
-mkdir -p bootloader/restos kerma/restos usr/restos usr/drivers/video/restos usr/drivers/ps_teclado/restos usr/drivers/ps_mouse/restos usr/bibliotecas/rge/restos usr/bibliotecas/dm/restos usr/bibliotecas/wm/restos
-rm -f bootloader/restos/* kerma/restos/* usr/restos/* usr/drivers/video/restos/* usr/drivers/ps_teclado/restos/* usr/drivers/ps_mouse/restos/* usr/bibliotecas/rge/restos/* usr/bibliotecas/dm/restos/* usr/bibliotecas/wm/restos/*
+mkdir -p bootloader/restos kerma/restos usr/restos usr/drivers/video/restos usr/drivers/ps_teclado/restos usr/drivers/ps_mouse/restos usr/bibliotecas/rge/restos usr/bibliotecas/fl/restos usr/bibliotecas/dm/restos usr/bibliotecas/wm/restos usr/bibliotecas/im/restos usr/bibliotecas/em/restos usr/bibliotecas/ui/restos usr/bibliotecas/il/restos
+rm -f bootloader/restos/* kerma/restos/* usr/restos/* usr/drivers/video/restos/* usr/drivers/ps_teclado/restos/* usr/drivers/ps_mouse/restos/* usr/bibliotecas/rge/restos/* usr/bibliotecas/fl/restos/* usr/bibliotecas/dm/restos/* usr/bibliotecas/wm/restos/* usr/bibliotecas/im/restos/* usr/bibliotecas/em/restos/* usr/bibliotecas/ui/restos/* usr/bibliotecas/il/restos/*
 cp "$TMP_TARGET/bootloader/x86_64-unknown-uefi/debug/rustos.efi" bootloader/restos/rustos.efi
 cp "$TMP_TARGET/kerma/x86_64-unknown-uefi/debug/kerma.efi" kerma/restos/kerma.efi
 cp "$TMP_TARGET/usr/x86_64-unknown-uefi/debug/usr.efi" usr/restos/usr.efi
@@ -51,8 +57,13 @@ cp "$TMP_TARGET/video/x86_64-unknown-uefi/debug/video_driver.efi" usr/drivers/vi
 cp "$TMP_TARGET/ps_teclado/x86_64-unknown-uefi/debug/ps_teclado.efi" usr/drivers/ps_teclado/restos/ps_teclado.efi
 cp "$TMP_TARGET/ps_mouse/x86_64-unknown-uefi/debug/ps_mouse.efi" usr/drivers/ps_mouse/restos/ps_mouse.efi
 cp "$TMP_TARGET/rge/x86_64-unknown-uefi/debug/rge.efi" usr/bibliotecas/rge/restos/rge.efi
+cp "$TMP_TARGET/fl/x86_64-unknown-uefi/debug/fl.efi" usr/bibliotecas/fl/restos/fl.efi
+cp "$TMP_TARGET/il/x86_64-unknown-uefi/debug/il.efi" usr/bibliotecas/il/restos/il.efi
 cp "$TMP_TARGET/dm/x86_64-unknown-uefi/debug/dm.efi" usr/bibliotecas/dm/restos/dm.efi
 cp "$TMP_TARGET/wm/x86_64-unknown-uefi/debug/wm.efi" usr/bibliotecas/wm/restos/wm.efi
+cp "$TMP_TARGET/im/x86_64-unknown-uefi/debug/im.efi" usr/bibliotecas/im/restos/im.efi
+cp "$TMP_TARGET/em/x86_64-unknown-uefi/debug/em.efi" usr/bibliotecas/em/restos/em.efi
+cp "$TMP_TARGET/ui/x86_64-unknown-uefi/debug/ui.efi" usr/bibliotecas/ui/restos/ui.efi
 
 # 3. Caminhos dos binários finais (origem).
 BOOT_EFI="bootloader/restos/rustos.efi"
@@ -62,8 +73,13 @@ VIDEO_EFI="usr/drivers/video/restos/video_driver.efi"
 PS_TECLADO_EFI="usr/drivers/ps_teclado/restos/ps_teclado.efi"
 PS_MOUSE_EFI="usr/drivers/ps_mouse/restos/ps_mouse.efi"
 RGE_EFI="usr/bibliotecas/rge/restos/rge.efi"
+FL_EFI="usr/bibliotecas/fl/restos/fl.efi"
+IL_EFI="usr/bibliotecas/il/restos/il.efi"
 DM_EFI="usr/bibliotecas/dm/restos/dm.efi"
 WM_EFI="usr/bibliotecas/wm/restos/wm.efi"
+IM_EFI="usr/bibliotecas/im/restos/im.efi"
+EM_EFI="usr/bibliotecas/em/restos/em.efi"
+UI_EFI="usr/bibliotecas/ui/restos/ui.efi"
 
 # 4. Artefatos gerados em suas pastas de origem.
 mkdir -p usr/drivers usr/bibliotecas
@@ -77,13 +93,18 @@ cp "$VIDEO_EFI" usr/drivers/video.dr
 cp "$PS_TECLADO_EFI" usr/drivers/ps_teclado.dr
 cp "$PS_MOUSE_EFI" usr/drivers/ps_mouse.dr
 cp "$RGE_EFI" usr/bibliotecas/rge.bib
+cp "$FL_EFI" usr/bibliotecas/fl.bib
+cp "$IL_EFI" usr/bibliotecas/il.bib
 cp "$DM_EFI" usr/bibliotecas/dm.bib
 cp "$WM_EFI" usr/bibliotecas/wm.bib
+cp "$IM_EFI" usr/bibliotecas/im.bib
+cp "$EM_EFI" usr/bibliotecas/em.bib
+cp "$UI_EFI" usr/bibliotecas/ui.bib
 
 # 5. Preparar o diretório da ISO (conteúdo real/visível).
 TMP_DIR="$(mktemp -d)"
 ISO_DIR="$TMP_DIR/iso_root"
-mkdir -p "$ISO_DIR/usr/drivers" "$ISO_DIR/usr/bibliotecas"
+mkdir -p "$ISO_DIR/usr/drivers" "$ISO_DIR/usr/bibliotecas" "$ISO_DIR/usr/imagens"
 
 # 6. Criar rust.img (visível) com apenas o bootloader (tamanho mínimo).
 ESP="$ISO_DIR/rust.img"
@@ -110,10 +131,18 @@ cp "$PS_MOUSE_EFI" "$ISO_DIR/usr/drivers/ps_mouse.dr"
 
 # 10. Copiar bibliotecas (separadas) para /usr/bibliotecas na ISO.
 cp "$RGE_EFI" "$ISO_DIR/usr/bibliotecas/rge.bib"
+cp "$FL_EFI" "$ISO_DIR/usr/bibliotecas/fl.bib"
+cp "$IL_EFI" "$ISO_DIR/usr/bibliotecas/il.bib"
 cp "$DM_EFI" "$ISO_DIR/usr/bibliotecas/dm.bib"
 cp "$WM_EFI" "$ISO_DIR/usr/bibliotecas/wm.bib"
+cp "$IM_EFI" "$ISO_DIR/usr/bibliotecas/im.bib"
+cp "$EM_EFI" "$ISO_DIR/usr/bibliotecas/em.bib"
+cp "$UI_EFI" "$ISO_DIR/usr/bibliotecas/ui.bib"
 
-# 11. Criar a ISO final.
+# 11. Copiar imagens para /usr/imagens na ISO.
+cp "usr/imagens/logo.png" "$ISO_DIR/usr/imagens/logo.png"
+
+# 12. Criar a ISO final.
 xorriso -as mkisofs \
   -R -J -V RUSTOS -iso-level 3 \
   -e /rust.img -no-emul-boot \

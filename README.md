@@ -1,33 +1,39 @@
-# RustOS Beta v0.2 mai7
+# RustOS Beta v0.2 mai8
 
-Bem-vindo ao projeto **RustOS Beta v0.2 mai7**.
+Bem-vindo ao projeto **RustOS Beta v0.2 mai8**.
 
 Nesta etapa o projeto tem três espaços, todos em Rust:
 
 1. **Bootloader (primeiro espaço)** — `EFI/BOOT/BOOTX64.EFI` (UEFI), mostra a mensagem inicial, aguarda 3 segundos e carrega o `kerma.r`.
 2. **Kerma (segundo espaço / microkernel)** — `kerma.r` (100% Rust), inicializa memória, configura a ponte IPC (mensagens, portas, PID, permissões), abre o **GOP** (dono exclusivo do GOP), publica o **handoff de framebuffer** para o userspace, aguarda 3 segundos e transfere o controle para `usr.esp`.
-3. **USR (terceiro espaço / espaço de usuário)** — `usr/usr.esp` (100% Rust), monta o RustFS em RAM, troca mensagens IPC com o Kerma (silencioso), **carrega a biblioteca gráfica RGE separada** `rge.bib` (`/usr/bibliotecas/rge.bib`), **carrega a biblioteca Display Manager DM separada** `dm.bib` (`/usr/bibliotecas/dm.bib`), **carrega a biblioteca Window Manager WM separada** `wm.bib` (`/usr/bibliotecas/wm.bib`) e **carrega/inicia os drivers separados** `ps_teclado.dr`, `ps_mouse.dr` e `video.dr` (`/usr/drivers/`) (binários próprios — **não embutidos no `usr.esp`**). O driver de vídeo usa o handoff do Kerma (**sem GOP no userspace**) para desenhar a versão.
+3. **USR (terceiro espaço / espaço de usuário)** — `usr/usr.esp` (100% Rust), monta o RustFS em RAM, troca mensagens IPC com o Kerma (silencioso), **carrega a biblioteca gráfica RGE separada** `rge.bib` (`/usr/bibliotecas/rge.bib`), **carrega a Image Library IL separada** `il.bib` (`/usr/bibliotecas/il.bib`) para exibir `usr/imagens/logo.png`, aguarda 3 segundos, **carrega a biblioteca de fontes FL separada** `fl.bib` (`/usr/bibliotecas/fl.bib`, renderiza a frase do sistema), **carrega a biblioteca Display Manager DM separada** `dm.bib` (`/usr/bibliotecas/dm.bib`), **carrega a biblioteca Window Manager WM separada** `wm.bib` (`/usr/bibliotecas/wm.bib`), **carrega a biblioteca Input Manager IM separada** `im.bib` (`/usr/bibliotecas/im.bib`), **carrega a biblioteca Event Manager EM separada** `em.bib` (`/usr/bibliotecas/em.bib`), **carrega a biblioteca UI Framework UI separada** `ui.bib` (`/usr/bibliotecas/ui.bib`) e **carrega/inicia os drivers separados** `ps_teclado.dr`, `ps_mouse.dr` e `video.dr` (`/usr/drivers/`) (binários próprios — **não embutidos no `usr.esp`**). O driver de vídeo usa o handoff do Kerma (**sem GOP no userspace**).
 
 ## Fluxo de boot
 
 ```text
 UEFI -> EFI/BOOT/BOOTX64.EFI  (espera 3s)
      -> kerma.r               (memória + IPC + GOP/handoff de vídeo, espera 3s)
-     -> usr/usr.esp           (MAESTRO: monta RustFS + IPC + carrega RGE + carrega DM + carrega WM + carrega drivers PS/2 + carrega/usa driver de vídeo)
-     -> rge.bib               (biblioteca gráfica separada: inicializa RGE e retorna ao usr.esp)
+     -> usr/usr.esp           (MAESTRO: monta RustFS + IPC + carrega RGE + exibe logo via IL + espera 3s + carrega FL/DM/WM/PS2/IM/EM/UI + carrega/usa driver de vídeo)
+     -> rge.bib               (biblioteca gráfica separada: inicializa RGE por debaixo dos panos e retorna ao usr.esp)
+     -> il.bib                (Image Library separada: decodifica e exibe usr/imagens/logo.png e retorna ao usr.esp)
+     -> (espera 3 segundos)
+     -> fl.bib                (Font Library separada: renderiza a frase em buffer offscreen e disponibiliza ao usr.esp (maestro), que blita na tela)
      -> dm.bib                (Display Manager separado: inicializa por debaixo dos panos e retorna ao usr.esp)
      -> wm.bib                (Window Manager separado: gerencia janelas por debaixo dos panos e retorna ao usr.esp)
      -> ps_teclado.dr         (driver PS/2 teclado separado: inicializa por debaixo dos panos e retorna ao usr.esp)
      -> ps_mouse.dr           (driver PS/2 mouse separado: inicializa por debaixo dos panos e retorna ao usr.esp)
+     -> im.bib                (Input Manager separado: gerencia entrada por debaixo dos panos e retorna ao usr.esp)
+     -> em.bib                (Event Manager separado: gerencia eventos por debaixo dos panos e retorna ao usr.esp)
+     -> ui.bib                (UI Framework separado: inicializa componentes/UI por debaixo dos panos e retorna ao usr.esp)
      -> video.dr              (driver separado: desenha via framebuffer/handoff e permanece ativo)
      -> usr/usr.esp           (retoma controle e permanece em execução)
-     -> tela: "RustOS Beta v0.2 mai7" (desenhado pelo driver de vídeo no userspace)
+     -> tela: "RustOS Beta v0.2 mai8" (renderizado pela FL/fl.bib no userspace)
 ```
 
 Mensagem inicial do bootloader:
 
 ```text
-Iniciar Rust mai7
+Iniciar Rust mai8
 ```
 
 ## Vídeo: GOP no Kerma + driver no userspace
@@ -59,6 +65,72 @@ Responsabilidades da RGE:
 10. Gerenciamento de superfícies.
 11. Atualização parcial da tela.
 12. Gerenciamento de buffers gráficos.
+
+## Biblioteca Font Library (FL) (fl.bib) — SEPARADA
+
+Biblioteca de fontes do sistema: **Font Library (FL)**.
+
+- Arquivo próprio/separado: `usr/bibliotecas/fl/` (crate/bin próprio).
+- Artefato na ISO: `/usr/bibliotecas/fl.bib` (**não embutido no `usr.esp`**).
+- O `usr.esp` carrega e inicializa a FL em runtime; a FL renderiza a frase `RustOS Beta v0.2 mai8` em buffer offscreen (usr.esp maestro blita).
+
+Responsabilidades da FL:
+1. Carregamento de arquivos de fontes.
+2. Suporte a fontes TrueType (.ttf).
+3. Suporte a fontes OpenType (.otf).
+4. Suporte a fontes bitmap.
+5. Interpretação de tabelas tipográficas.
+6. Renderização de caracteres.
+7. Gerenciamento de glifos.
+8. Gerenciamento de tamanhos de fontes.
+9. Gerenciamento de estilos tipográficos.
+10. Gerenciamento de famílias de fontes.
+11. Gerenciamento de negrito e itálico.
+12. Suporte a caracteres Unicode.
+13. Suporte a acentuação.
+14. Suporte a diferentes alfabetos.
+15. Kerning (espaçamento entre pares de caracteres).
+16. Controle de espaçamento entre letras.
+17. Controle de altura das linhas.
+18. Gerenciamento de métricas tipográficas.
+19. Cache de glifos.
+20. Antialiasing de fontes.
+21. Escalonamento de fontes.
+22. Fallback entre fontes.
+23. Gerenciamento de fontes do sistema.
+24. Disponibilização de fontes para o UI Framework.
+
+## Biblioteca Image Library (IL) (il.bib) — SEPARADA
+
+Biblioteca de imagens do sistema: **Image Library (IL)**.
+
+- Arquivo próprio/separado: `usr/bibliotecas/il/` (crate/bin próprio).
+- Artefato na ISO: `/usr/bibliotecas/il.bib` (**não embutido no `usr.esp`**).
+- Imagem na ISO: `/usr/imagens/logo.png` (copiada do projeto).
+- O `usr.esp` carrega e inicializa a IL em runtime; a IL decodifica `usr/imagens/logo.png` e disponibiliza ao usr.esp no framebuffer. Depois o `usr.esp` aguarda 3 segundos e segue para a tela com a frase (renderizada pela FL).
+
+Responsabilidades da IL:
+1. Carregamento de arquivos de imagem.
+2. Suporte a PNG.
+7. Decodificação de imagens.
+8. Codificação de imagens.
+9. Redimensionamento de imagens.
+10. Recorte de imagens.
+11. Rotação de imagens.
+12. Espelhamento de imagens.
+13. Conversão de formatos.
+14. Gerenciamento de canais de cores.
+15. Gerenciamento de transparência (Alpha).
+16. Gerenciamento de imagens RGBA.
+17. Gerenciamento de imagens RGB.
+18. Gerenciamento de imagens indexadas.
+19. Processamento de imagens.
+20. Gerenciamento de metadados.
+21. Gerenciamento de imagens animadas.
+22. Gerenciamento de quadros de animação.
+23. Cache de imagens.
+24. Gerenciamento de memória de imagens.
+25. Disponibilização de imagens para o RGE e UI Framework.
 
 ## Biblioteca Display Manager (DM) (dm.bib) — SEPARADA
 
@@ -117,6 +189,88 @@ Responsabilidades da WM:
 14. Comunicação com o DM.
 15. Composição de janelas (por debaixo dos panos, sem redesenhar na tela).
 
+## Biblioteca Input Manager (IM) (im.bib) — SEPARADA
+
+Quarta biblioteca do sistema: **Input Manager (IM)**.
+
+- Arquivo próprio/separado: `usr/bibliotecas/im/` (crate/bin próprio).
+- Artefato na ISO: `/usr/bibliotecas/im.bib` (**não embutido no `usr.esp`**).
+- O `usr.esp` carrega e inicializa a IM em runtime (por debaixo dos panos; **sem desenhar na tela**).
+
+Responsabilidades da IM:
+1. Detecção de dispositivos de entrada.
+2. Gerenciamento de teclado.
+3. Gerenciamento de mouse.
+5. Leitura de teclas.
+6. Identificação de teclas pressionadas.
+7. Identificação de teclas liberadas.
+8. Gerenciamento de movimentos do mouse.
+9. Gerenciamento de botões do mouse.
+10. Gerenciamento de rolagem.
+11. Gerenciamento de eventos de entrada.
+12. Distribuição de eventos aos componentes do sistema.
+13. Gerenciamento de múltiplos dispositivos.
+
+## Biblioteca Event Manager (EM) (em.bib) — SEPARADA
+
+Quinta biblioteca do sistema: **Event Manager (EM)**.
+
+- Arquivo próprio/separado: `usr/bibliotecas/em/` (crate/bin próprio).
+- Artefato na ISO: `/usr/bibliotecas/em.bib` (**não embutido no `usr.esp`**).
+- O `usr.esp` carrega e inicializa a EM em runtime (por debaixo dos panos; **sem desenhar na tela**).
+
+Responsabilidades da EM:
+1. Recebimento de eventos.
+2. Distribuição de eventos.
+3. Gerenciamento de filas de eventos.
+4. Priorização de eventos.
+5. Gerenciamento de tipos de eventos.
+6. Encaminhamento de eventos entre processos.
+7. Notificação de eventos.
+8. Gerenciamento de assinaturas de eventos.
+9. Gerenciamento de eventos de teclado.
+10. Gerenciamento de eventos de mouse.
+11. Gerenciamento de eventos gráficos.
+12. Gerenciamento de eventos de janelas.
+13. Gerenciamento de eventos do sistema.
+14. Sincronização de eventos.
+15. Gerenciamento de eventos assíncronos.
+16. Controle de eventos pendentes.
+17. Cancelamento de eventos.
+18. Tratamento de eventos inválidos.
+
+## Biblioteca UI Framework (UI) (ui.bib) — SEPARADA
+
+Sexta biblioteca do sistema: **UI Framework (UI)**.
+
+- Arquivo próprio/separado: `usr/bibliotecas/ui/` (crate/bin próprio).
+- Artefato na ISO: `/usr/bibliotecas/ui.bib` (**não embutido no `usr.esp`**).
+- O `usr.esp` carrega e inicializa a UI em runtime (por debaixo dos panos; **sem desenhar na tela**).
+
+Responsabilidades da UI:
+1. Criação de botões.
+2. Criação de menus.
+3. Criação de barras de ferramentas.
+4. Criação de painéis.
+5. Criação de campos de texto.
+6. Criação de caixas de seleção.
+7. Criação de botões de opção.
+8. Criação de listas.
+9. Criação de tabelas.
+10. Criação de abas.
+11. Criação de caixas de diálogo.
+12. Criação de barras de rolagem.
+13. Criação de indicadores de progresso.
+14. Criação de componentes interativos.
+15. Gerenciamento de layouts.
+16. Gerenciamento de margens e espaçamentos.
+17. Gerenciamento de alinhamento.
+18. Gerenciamento de tamanhos dos componentes.
+21. Gerenciamento de estados dos componentes.
+22. Gerenciamento de animações de interface.
+23. Gerenciamento de eventos dos componentes.
+25. Gerenciamento de hierarquia de componentes.
+
 Capacidades do driver (`video.dr`):
 1. Detecção de dispositivos gráficos (PCI)
 2. Identificação do fabricante e modelo da GPU
@@ -174,8 +328,14 @@ RustOS-Beta.iso
     ├── usr.esp               # terceiro estágio (espaço de usuário)
     ├── bibliotecas/
     │   ├── rge.bib           # biblioteca gráfica RGE (separada, não embutida no usr.esp)
+    │   ├── fl.bib            # Font Library FL (separada, renderiza a frase do sistema)
     │   ├── dm.bib            # Display Manager DM (separado, não embutido no usr.esp)
-    │   └── wm.bib            # Window Manager WM (separado, não embutido no usr.esp)
+    │   ├── wm.bib            # Window Manager WM (separado, não embutido no usr.esp)
+    │   ├── im.bib            # Input Manager IM (separado, não embutido no usr.esp)
+    │   ├── em.bib            # Event Manager EM (separado, não embutido no usr.esp)
+    │   └── ui.bib            # UI Framework UI (separado, não embutido no usr.esp)
+    ├── imagens/
+    │   └── logo.png          # imagem exibida pela IL
     └── drivers/
         ├── ps_teclado.dr     # driver PS/2 teclado (separado)
         ├── ps_mouse.dr       # driver PS/2 mouse (separado)
@@ -189,17 +349,32 @@ RustOS-Beta.iso
 - `kerma/` — estágio 2 (microkernel Kerma) — **dono do GOP**
   - `iniciar_kerma.rs`, `memoria.rs`, `ponte.rs`, `carregador.rs`, `tela.rs` (GOP + publicação do handoff)
 - `usr/` — estágio 3 (espaço de usuário) — **sem GOP; carrega bibliotecas/drivers separados**
-  - `iniciar_usr.rs` (monta RustFS + IPC + carrega RGE + carrega DM + carrega WM + carrega/inicia `video.dr`)
+  - `iniciar_usr.rs` (monta RustFS + IPC + carrega RGE + carrega IL + espera 3s + carrega FL + carrega DM + carrega WM + carrega PS/2 + carrega IM + carrega EM + carrega UI + carrega/inicia `video.dr`)
   - `rustfs_montagem.rs`, `ponte.rs`, `tela.rs` (fallback via handoff)
 - `usr/bibliotecas/rge/` — **biblioteca gráfica RGE separada** (crate/bin próprio, **não embutida no usr.esp**)
   - `entrada_rge.rs` (+ módulos da RGE)
   - artefato gerado: `usr/bibliotecas/rge.bib`
+- `usr/bibliotecas/fl/` — **biblioteca Font Library (FL) separada** (crate/bin próprio, **não embutida no usr.esp**)
+  - `entrada_fl.rs` (+ módulos da FL)
+  - artefato gerado: `usr/bibliotecas/fl.bib`
+- `usr/bibliotecas/il/` — **biblioteca Image Library (IL) separada** (crate/bin próprio, **não embutida no usr.esp**)
+  - `entrada_il.rs` (+ módulos da IL)
+  - artefato gerado: `usr/bibliotecas/il.bib`
 - `usr/bibliotecas/dm/` — **biblioteca Display Manager (DM) separada** (crate/bin próprio, **não embutida no usr.esp**)
   - `entrada_dm.rs` (+ módulos do DM)
   - artefato gerado: `usr/bibliotecas/dm.bib`
 - `usr/bibliotecas/wm/` — **biblioteca Window Manager (WM) separada** (crate/bin próprio, **não embutida no usr.esp**)
   - `entrada_wm.rs` (+ módulos da WM)
   - artefato gerado: `usr/bibliotecas/wm.bib`
+- `usr/bibliotecas/im/` — **biblioteca Input Manager (IM) separada** (crate/bin próprio, **não embutida no usr.esp**)
+  - `entrada_im.rs` (+ módulos da IM)
+  - artefato gerado: `usr/bibliotecas/im.bib`
+- `usr/bibliotecas/em/` — **biblioteca Event Manager (EM) separada** (crate/bin próprio, **não embutida no usr.esp**)
+  - `entrada_em.rs` (+ módulos da EM)
+  - artefato gerado: `usr/bibliotecas/em.bib`
+- `usr/bibliotecas/ui/` — **biblioteca UI Framework (UI) separada** (crate/bin próprio, **não embutida no usr.esp**)
+  - `entrada_ui.rs` (+ módulos da UI)
+  - artefato gerado: `usr/bibliotecas/ui.bib`
 - `usr/drivers/ps_teclado/` — **driver PS/2 teclado separado** (crate/bin próprio, **não embutido no usr.esp**)
   - `entrada_ps_teclado.rs` (+ módulos do driver)
   - artefato gerado: `usr/drivers/ps_teclado.dr`

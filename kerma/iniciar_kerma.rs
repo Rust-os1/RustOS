@@ -1,4 +1,4 @@
-//! Kerma - microkernel 100% Rust (RustOS Beta v0.2 mai7).
+//! Kerma - microkernel 100% Rust (RustOS Beta v0.2 mai8).
 //!
 //! Responsabilidades (microkernel):
 //! - Gerenciar memoria.
@@ -26,7 +26,7 @@ mod tela;
 use memoria::{GerenciadorMemoria, MEM_POOL_BYTES};
 use uefi::prelude::*;
 
-const VERSAO: &str = "Kerma Microkernel v0.2 (RustOS Beta v0.2 mai7)";
+const VERSAO: &str = "Kerma Microkernel v0.2 (RustOS Beta v0.2 mai8)";
 static mut MEM_POOL: [u8; MEM_POOL_BYTES] = [0; MEM_POOL_BYTES];
 
 #[entry]

@@ -59,6 +59,26 @@ pub fn carregar_e_montar() -> rustfs::Volume {
                 }
             }
 
+            // Carrega imagens de /usr/imagens (ex.: logo.png)
+            if let Ok(entries) = iso::listar_arquivos(&mut block, &[b"USR".as_slice(), b"IMAGENS".as_slice()]) {
+                achou = true;
+                for e in entries.iter() {
+                    if e.eh_dir() { continue; }
+                    let (nome_upper, nome_len) = e.nome_ascii_upper();
+                    let nome = &nome_upper[..nome_len];
+                    if let Ok(dados) = iso::ler_arquivo(&mut block, &[b"USR".as_slice(), b"IMAGENS".as_slice(), nome]) {
+                        let mut composto = [0u8; 64];
+                        let mut n = 0;
+                        let prefix = b"IMAGENS";
+                        for &b in prefix.iter() { composto[n] = b; n += 1; }
+                        composto[n] = b'/'; n += 1;
+                        for &b in nome.iter().take(31) { if n < composto.len() { composto[n] = b; n += 1; } }
+                        let nome_final = &composto[..n];
+                        volume.adicionar(Arquivo::novo(nome_final, dados));
+                    }
+                }
+            }
+
             if achou { return volume; }
         }
     }

@@ -33,7 +33,7 @@ mod driver_video;
 use uefi::prelude::*;
 use crate::driver_video::DriverVideo;
 
-const VERSAO: &str = "RustOS Beta v0.2 mai7";
+const VERSAO: &str = "RustOS Beta v0.2 mai8";
 
 // Mailbox da RGE (para saber se a frase já foi desenhada pela biblioteca RGE)
 const RGE_MAILBOX_ADDR: usize = 0x0020_3000;
