@@ -69,7 +69,7 @@ fn main() -> Status {
         rge.blit_superficie(&surf, 0, 0);
 
         // Renderização de fonte/texto pela RGE.
-        rge.desenhar_texto("RustOS Beta v0.2 mai6", 10, 10, fg, 1);
+        rge.desenhar_texto("RustOS Beta v0.2 mai7", 10, 10, fg, 1);
 
         // Atualização parcial da tela (região do texto) + flush.
         rge.atualizar_regiao(Rect::novo(0, 0, 320, 40));

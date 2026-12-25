@@ -6,11 +6,16 @@
 #   - kerma.r (visível na ISO): microkernel, carregado pelo bootloader
 #   - usr/usr.esp (visível na ISO): terceiro estágio (espaço de usuário)
 #   - usr/drivers/video.dr (visível na ISO): driver de vídeo separado
-#   - usr/bibliotecas/*.bib (visível na ISO): bibliotecas separadas
+#   - usr/drivers/ps_teclado.dr (visível na ISO): driver PS/2 teclado separado
+#   - usr/drivers/ps_mouse.dr (visível na ISO): driver PS/2 mouse separado
+#   - usr/bibliotecas/*.bib (visível na ISO): bibliotecas separadas (rge.bib, dm.bib, wm.bib)
 set -e
 
 # Sempre trabalhar no diretório raiz do projeto.
 cd "$(dirname "$0")"
+
+# Limpa rastros antigos de build locais (target/) dentro dos componentes.
+find bootloader kerma usr -type d -name target -prune -exec rm -rf {} + 2>/dev/null || true
 
 # Garante que o cargo (rustup) esteja disponível.
 if ! command -v cargo >/dev/null 2>&1; then
@@ -31,32 +36,49 @@ trap cleanup EXIT
 (cd usr/drivers/video && CARGO_TARGET_DIR="$TMP_TARGET/video" cargo build --target x86_64-unknown-uefi)
 (cd usr/bibliotecas/rge && CARGO_TARGET_DIR="$TMP_TARGET/rge" cargo build --target x86_64-unknown-uefi)
 (cd usr/bibliotecas/dm && CARGO_TARGET_DIR="$TMP_TARGET/dm" cargo build --target x86_64-unknown-uefi)
+(cd usr/bibliotecas/wm && CARGO_TARGET_DIR="$TMP_TARGET/wm" cargo build --target x86_64-unknown-uefi)
+
+(cd usr/drivers/ps_teclado && CARGO_TARGET_DIR="$TMP_TARGET/ps_teclado" cargo build --target x86_64-unknown-uefi)
+(cd usr/drivers/ps_mouse && CARGO_TARGET_DIR="$TMP_TARGET/ps_mouse" cargo build --target x86_64-unknown-uefi)
 
 # 2. Guardar apenas o binário gerado de cada componente na sua pasta restos/.
-mkdir -p bootloader/restos kerma/restos usr/restos usr/drivers/video/restos usr/bibliotecas/rge/restos usr/bibliotecas/dm/restos
+mkdir -p bootloader/restos kerma/restos usr/restos usr/drivers/video/restos usr/drivers/ps_teclado/restos usr/drivers/ps_mouse/restos usr/bibliotecas/rge/restos usr/bibliotecas/dm/restos usr/bibliotecas/wm/restos
+rm -f bootloader/restos/* kerma/restos/* usr/restos/* usr/drivers/video/restos/* usr/drivers/ps_teclado/restos/* usr/drivers/ps_mouse/restos/* usr/bibliotecas/rge/restos/* usr/bibliotecas/dm/restos/* usr/bibliotecas/wm/restos/*
 cp "$TMP_TARGET/bootloader/x86_64-unknown-uefi/debug/rustos.efi" bootloader/restos/rustos.efi
 cp "$TMP_TARGET/kerma/x86_64-unknown-uefi/debug/kerma.efi" kerma/restos/kerma.efi
 cp "$TMP_TARGET/usr/x86_64-unknown-uefi/debug/usr.efi" usr/restos/usr.efi
 cp "$TMP_TARGET/video/x86_64-unknown-uefi/debug/video_driver.efi" usr/drivers/video/restos/video_driver.efi
+cp "$TMP_TARGET/ps_teclado/x86_64-unknown-uefi/debug/ps_teclado.efi" usr/drivers/ps_teclado/restos/ps_teclado.efi
+cp "$TMP_TARGET/ps_mouse/x86_64-unknown-uefi/debug/ps_mouse.efi" usr/drivers/ps_mouse/restos/ps_mouse.efi
 cp "$TMP_TARGET/rge/x86_64-unknown-uefi/debug/rge.efi" usr/bibliotecas/rge/restos/rge.efi
 cp "$TMP_TARGET/dm/x86_64-unknown-uefi/debug/dm.efi" usr/bibliotecas/dm/restos/dm.efi
+cp "$TMP_TARGET/wm/x86_64-unknown-uefi/debug/wm.efi" usr/bibliotecas/wm/restos/wm.efi
 
 # 3. Caminhos dos binários finais (origem).
 BOOT_EFI="bootloader/restos/rustos.efi"
 KERMA_EFI="kerma/restos/kerma.efi"
 USR_EFI="usr/restos/usr.efi"
 VIDEO_EFI="usr/drivers/video/restos/video_driver.efi"
+PS_TECLADO_EFI="usr/drivers/ps_teclado/restos/ps_teclado.efi"
+PS_MOUSE_EFI="usr/drivers/ps_mouse/restos/ps_mouse.efi"
 RGE_EFI="usr/bibliotecas/rge/restos/rge.efi"
 DM_EFI="usr/bibliotecas/dm/restos/dm.efi"
+WM_EFI="usr/bibliotecas/wm/restos/wm.efi"
 
 # 4. Artefatos gerados em suas pastas de origem.
 mkdir -p usr/drivers usr/bibliotecas
+# Limpa artefatos antigos gerados (rastros de renomeações/versões antigas)
+rm -f bootloader/BOOTX64.EFI kerma/kerma.r usr/usr.esp
+rm -f usr/drivers/*.dr usr/bibliotecas/*.bib
 cp "$BOOT_EFI" bootloader/BOOTX64.EFI
 cp "$KERMA_EFI" kerma/kerma.r
 cp "$USR_EFI" usr/usr.esp
 cp "$VIDEO_EFI" usr/drivers/video.dr
+cp "$PS_TECLADO_EFI" usr/drivers/ps_teclado.dr
+cp "$PS_MOUSE_EFI" usr/drivers/ps_mouse.dr
 cp "$RGE_EFI" usr/bibliotecas/rge.bib
 cp "$DM_EFI" usr/bibliotecas/dm.bib
+cp "$WM_EFI" usr/bibliotecas/wm.bib
 
 # 5. Preparar o diretório da ISO (conteúdo real/visível).
 TMP_DIR="$(mktemp -d)"
@@ -83,10 +105,13 @@ cp "$USR_EFI" "$ISO_DIR/usr/usr.esp"
 
 # 9. Copiar driver separado para /usr/drivers na ISO.
 cp "$VIDEO_EFI" "$ISO_DIR/usr/drivers/video.dr"
+cp "$PS_TECLADO_EFI" "$ISO_DIR/usr/drivers/ps_teclado.dr"
+cp "$PS_MOUSE_EFI" "$ISO_DIR/usr/drivers/ps_mouse.dr"
 
 # 10. Copiar bibliotecas (separadas) para /usr/bibliotecas na ISO.
 cp "$RGE_EFI" "$ISO_DIR/usr/bibliotecas/rge.bib"
 cp "$DM_EFI" "$ISO_DIR/usr/bibliotecas/dm.bib"
+cp "$WM_EFI" "$ISO_DIR/usr/bibliotecas/wm.bib"
 
 # 11. Criar a ISO final.
 xorriso -as mkisofs \

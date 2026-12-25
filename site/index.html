@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RustOS Beta v0.2 mai6</title>
+  <title>RustOS Beta v0.2 mai7</title>
   <style>
     :root { --bg:#0b0f14; --panel:#121821; --panel2:#0f141c; --text:#e6edf3; --muted:#9aa7b2; --accent:#f78166; --accent2:#58a6ff; --line:#223041; --ok:#3fb950; }
     *{box-sizing:border-box} body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Arial,sans-serif;background:linear-gradient(180deg,#0b0f14 0%,#0d131b 100%);color:var(--text);line-height:1.55}
@@ -25,12 +25,12 @@
 <body>
   <main class="wrap">
     <section class="hero">
-      <div class="badge">BETA v0.2 mai6 • UEFI x86_64 • 100% Rust</div>
-      <h1>RustOS <span class="accent">Beta v0.2 mai6</span></h1>
+      <div class="badge">BETA v0.2 mai7 • UEFI x86_64 • 100% Rust</div>
+      <h1>RustOS <span class="accent">Beta v0.2 mai7</span></h1>
       <p class="lead">
         Sistema operacional experimental em Rust com bootloader UEFI, microkernel <strong>Kerma</strong> e espaço de usuário
         <strong>USR</strong>. O <strong>GOP fica no microkernel</strong>; no userspace a <strong>RGE</strong> (<code>rge.bib</code>) desenha a frase do sistema,
-        o <strong>DM</strong> (<code>dm.bib</code>) gerencia display por debaixo dos panos e o <strong>driver de vídeo</strong> (<code>video.dr</code>) permanece ativo — tudo separado, sem embutir no <code>usr.esp</code>.
+        o <strong>DM</strong> (<code>dm.bib</code>) gerencia display, a <strong>WM</strong> (<code>wm.bib</code>) gerencia janelas e os drivers <strong>PS/2</strong> (<code>ps_teclado.dr</code>, <code>ps_mouse.dr</code>) rodam por debaixo dos panos; o <strong>driver de vídeo</strong> (<code>video.dr</code>) permanece ativo — tudo separado, sem embutir no <code>usr.esp</code>.
       </p>
     </section>
 
@@ -38,10 +38,10 @@
       <section class="card half">
         <h2>Fluxo de boot</h2>
         <ul>
-          <li><strong>Bootloader</strong> (<code>EFI/BOOT/BOOTX64.EFI</code>) exibe <code>Iniciar Rust mai6</code>.</li>
+          <li><strong>Bootloader</strong> (<code>EFI/BOOT/BOOTX64.EFI</code>) exibe <code>Iniciar Rust mai7</code>.</li>
           <li>Aguarda 3s e carrega <code>kerma.r</code>.</li>
           <li><strong>Kerma</strong> inicializa memória, IPC e GOP, publica o handoff, espera 3s e carrega <code>/usr/usr.esp</code>.</li>
-          <li><strong>USR</strong> carrega <code>rge.bib</code> (desenha), <code>dm.bib</code> (display, por baixo dos panos) e <code>video.dr</code> (driver ativo).</li>
+          <li><strong>USR</strong> carrega <code>rge.bib</code>, <code>dm.bib</code>, <code>wm.bib</code>, <code>ps_teclado.dr</code>, <code>ps_mouse.dr</code> e <code>video.dr</code> (drivers separados).</li>
         </ul>
       </section>
 
@@ -59,8 +59,8 @@
         <h2>O que o USR faz</h2>
         <ul>
           <li>Carrega drivers/bibliotecas em RAM a partir da ISO.</li>
-          <li><strong>Maestro do userspace:</strong> carrega <code>/usr/bibliotecas/rge.bib</code>, <code>/usr/bibliotecas/dm.bib</code> e <code>/usr/drivers/video.dr</code> (separados).</li>
-          <li>A RGE desenha a frase usando o motor gráfico; o DM roda por baixo dos panos; o driver de vídeo permanece ativo.</li>
+          <li><strong>Maestro do userspace:</strong> carrega bibliotecas e drivers separados (<code>rge.bib</code>, <code>dm.bib</code>, <code>wm.bib</code>, <code>ps_teclado.dr</code>, <code>ps_mouse.dr</code>, <code>video.dr</code>).</li>
+          <li>A RGE desenha a frase; DM, WM e drivers PS/2 rodam por baixo dos panos; o driver de vídeo permanece ativo.</li>
           <li>Conversa com o Kerma via IPC (silencioso).</li>
         </ul>
       </section>
@@ -88,6 +88,27 @@
       </section>
 
       <section class="card half">
+        <h2>Window Manager WM (wm.bib)</h2>
+        <p>Terceira biblioteca, separada (por debaixo dos panos, sem redesenhar na tela):</p>
+        <ul>
+          <li>Criação, remoção, movimentação, redimensionamento, minimização, maximização e fechamento de janelas.</li>
+          <li>Foco, sobreposição (z-order), visibilidade, bordas e títulos.</li>
+          <li>Áreas de trabalho.</li>
+          <li>Comunicação com RGE/DM e composição interna de janelas.</li>
+        </ul>
+      </section>
+
+      <section class="card half">
+        <h2>Drivers PS/2 (ps_teclado.dr / ps_mouse.dr)</h2>
+        <p>Drivers de entrada separados (por debaixo dos panos, sem tela):</p>
+        <ul>
+          <li><strong>ps_teclado.dr</strong>: inicializa controlador/teclado PS/2, detecta e sonda scancode.</li>
+          <li><strong>ps_mouse.dr</strong>: inicializa porta auxiliar PS/2, detecta mouse e habilita streaming/sonda.</li>
+          <li>Publicam estado em mailbox e retornam ao <code>usr.esp</code>.</li>
+        </ul>
+      </section>
+
+      <section class="card half">
         <h2>Driver de vídeo (video.dr)</h2>
         <p>Driver separado no espaço de usuário (handoff do Kerma, sem GOP):</p>
         <ul>
@@ -102,13 +123,16 @@
     <section class="card" style="margin-top:16px;">
       <h2>Sequência (resumo)</h2>
       <pre><code>UEFI firmware
-  -> EFI/BOOT/BOOTX64.EFI      ("Iniciar Rust mai6", espera 3s)
+  -> EFI/BOOT/BOOTX64.EFI      ("Iniciar Rust mai7", espera 3s)
   -> /kerma.r                  (memória + IPC + GOP/handoff, espera 3s)
-  -> /usr/usr.esp              (carrega RGE + DM + driver)
+  -> /usr/usr.esp              (carrega RGE + DM + WM + drivers)
   -> /usr/bibliotecas/rge.bib  (desenha a frase com o motor gráfico RGE e retorna)
   -> /usr/bibliotecas/dm.bib   (Display Manager por debaixo dos panos e retorna)
+  -> /usr/bibliotecas/wm.bib   (Window Manager por debaixo dos panos e retorna)
+  -> /usr/drivers/ps_teclado.dr (PS/2 teclado, por debaixo dos panos)
+  -> /usr/drivers/ps_mouse.dr   (PS/2 mouse, por debaixo dos panos)
   -> /usr/drivers/video.dr     (driver de vídeo ativo, sem sobrescrever a tela)
-  -> tela: "RustOS Beta v0.2 mai6"</code></pre>
+  -> tela: "RustOS Beta v0.2 mai7"</code></pre>
     </section>
 
     <section class="card" style="margin-top:16px;">
@@ -120,8 +144,11 @@
     ├── usr.esp               # espaço de usuário (3º estágio)
     ├── bibliotecas/
     │   ├── rge.bib           # biblioteca gráfica RGE (separada)
-    │   └── dm.bib            # Display Manager DM (separado)
+    │   ├── dm.bib            # Display Manager DM (separado)
+    │   └── wm.bib            # Window Manager WM (separado)
     └── drivers/
+        ├── ps_teclado.dr     # driver PS/2 teclado (separado)
+        ├── ps_mouse.dr       # driver PS/2 mouse (separado)
         └── video.dr          # driver de vídeo (separado)</code></pre>
     </section>
 
@@ -133,7 +160,7 @@ qemu-system-x86_64 -bios /usr/share/OVMF/OVMF_CODE.fd -cdrom RustOS-Beta.iso</co
       <p style="margin-top:10px;">Cada componente tem sua própria pasta <code>cargos/</code> e <code>restos/</code> (em <code>restos/</code> fica só o binário gerado daquele componente).</p>
     </section>
 
-    <p class="footer">RustOS Beta v0.2 mai6 — bootloader + Kerma (GOP) + USR + RGE (rge.bib) + DM (dm.bib) + driver de vídeo (video.dr) + IPC. Licença: view-only (sem modificação).</p>
+    <p class="footer">RustOS Beta v0.2 mai7 — bootloader + Kerma (GOP) + USR + RGE (rge.bib) + DM (dm.bib) + WM (wm.bib) + PS/2 teclado/mouse + driver de vídeo (video.dr) + IPC. Licença: view-only (sem modificação).</p>
   </main>
 </body>
 </html>
