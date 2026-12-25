@@ -1,5 +1,5 @@
-use rustos::console::{Console, FormatoPixel};
-use rustos::video;
+use crate::console::{Console, FormatoPixel};
+use crate::video;
 use uefi::boot;
 use uefi::proto::console::gop::{GraphicsOutput, PixelFormat};
 use uefi::Result;

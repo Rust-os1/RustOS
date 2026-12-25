@@ -1,0 +1,13 @@
+[package]
+name = "bootloader"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+embedded-graphics = "0.8"
+uefi = { version = "0.42", features = ["logger", "panic_handler", "alloc", "global_allocator"] }
+
+[[bin]]
+name = "rustos"
+path = "iniciar_bootloader.rs"

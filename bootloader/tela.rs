@@ -1,4 +1,4 @@
-use rustos::console::Console;
+use crate::console::Console;
 use uefi::boot;
 use uefi::proto::console::gop::{GraphicsOutput, PixelFormat};
 use uefi::Result;

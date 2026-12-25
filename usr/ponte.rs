@@ -1,4 +1,4 @@
-use rustos::ipc::{self, PID_USR, PORTA_KERMA, PORTA_USR};
+use crate::ipc::{self, PID_USR, PORTA_KERMA, PORTA_USR};
 
 /// Conversa IPC com o kerma via ponte compartilhada (sem mensagens na tela).
 pub fn conversar_com_kerma() {

@@ -1,13 +1,1 @@
-[package]
-name = "usr"
-version = "0.1.0"
-edition = "2024"
-publish = false
-
-[dependencies]
-rustos-shared = { path = "../shared" }
-uefi = { version = "0.42", features = ["logger", "panic_handler", "alloc", "global_allocator"] }
-
-[[bin]]
-name = "usr"
-path = "main.rs"
+cargos/usr_espaco_usuario.toml

@@ -1,1 +1,0 @@
-/root/RustOS/target/x86_64-unknown-uefi/debug/librustos.rlib: /root/RustOS/shared/src/console.rs /root/RustOS/shared/src/ipc.rs /root/RustOS/shared/src/iso.rs /root/RustOS/shared/src/lib.rs /root/RustOS/shared/src/rustfs/arquivo.rs /root/RustOS/shared/src/rustfs/mod.rs /root/RustOS/shared/src/rustfs/volume.rs /root/RustOS/shared/src/video.rs

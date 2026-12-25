@@ -1,7 +1,7 @@
 extern crate alloc;
 
 use alloc::vec::Vec;
-use rustos::iso;
+use crate::iso;
 use uefi::boot;
 use uefi::proto::media::block::BlockIO;
 use uefi::Identify;

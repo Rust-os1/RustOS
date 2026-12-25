@@ -1,5 +1,5 @@
-use rustos::console::{Console, FormatoPixel};
-use rustos::video;
+use crate::console::{Console, FormatoPixel};
+use crate::video;
 
 /// Cria o console a partir do handoff de vídeo publicado pelo Kerma.
 /// Não usa GOP: o GOP pertence ao microkernel.

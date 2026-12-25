@@ -1,9 +1,0 @@
-[workspace]
-members = [
-  "shared",
-  "bootloader",
-  "kerma",
-  "usr",
-  "drivers/video",
-]
-resolver = "2"

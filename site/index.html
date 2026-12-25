@@ -3,96 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RustOS Beta v0.1 mai5</title>
+  <title>RustOS Beta v0.2 mai6</title>
   <style>
-    :root {
-      --bg: #0b0f14;
-      --panel: #121821;
-      --panel2: #0f141c;
-      --text: #e6edf3;
-      --muted: #9aa7b2;
-      --accent: #f78166;
-      --accent2: #58a6ff;
-      --line: #223041;
-      --ok: #3fb950;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, sans-serif;
-      background: linear-gradient(180deg, #0b0f14 0%, #0d131b 100%);
-      color: var(--text);
-      line-height: 1.55;
-    }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 20px 64px; }
-    .hero {
-      padding: 28px;
-      border: 1px solid var(--line);
-      background: radial-gradient(1200px 400px at 10% -20%, rgba(247,129,102,.18), transparent 60%),
-                  radial-gradient(900px 400px at 90% 0%, rgba(88,166,255,.12), transparent 60%),
-                  var(--panel);
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,.25);
-    }
-    .badge {
-      display: inline-block;
-      padding: 6px 10px;
-      border: 1px solid #3a2a26;
-      background: rgba(247,129,102,.12);
-      color: #ffb4a6;
-      border-radius: 999px;
-      font-size: 12px;
-      letter-spacing: .3px;
-      margin-bottom: 14px;
-    }
-    h1 { margin: 0 0 10px; font-size: 40px; line-height: 1.1; }
-    h1 .accent { color: var(--accent); }
-    .lead { margin: 0; color: var(--muted); max-width: 900px; font-size: 17px; }
-    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-top: 20px; }
-    .card {
-      grid-column: span 12;
-      padding: 20px;
-      border: 1px solid var(--line);
-      background: var(--panel2);
-      border-radius: 14px;
-    }
-    @media (min-width: 860px) {
-      .half { grid-column: span 6; }
-    }
-    h2 { margin: 0 0 10px; font-size: 20px; color: #fff; }
-    p { margin: 0 0 10px; color: var(--muted); }
-    ul { margin: 8px 0 0 18px; color: var(--muted); padding: 0; }
-    li { margin: 6px 0; }
-    code, pre {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: 13px;
-    }
-    pre {
-      margin: 10px 0 0;
-      padding: 14px;
-      background: #0a0f15;
-      border: 1px solid #1d2a39;
-      border-radius: 10px;
-      overflow-x: auto;
-      color: #d7e3ef;
-    }
-    .k { color: var(--accent2); }
-    .ok { color: var(--ok); }
-    .footer { margin-top: 22px; color: #7f8b96; font-size: 13px; }
-    a { color: var(--accent2); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#132235; border:1px solid #223a57; color:#9cc2ff; font-size:12px; }
+    :root { --bg:#0b0f14; --panel:#121821; --panel2:#0f141c; --text:#e6edf3; --muted:#9aa7b2; --accent:#f78166; --accent2:#58a6ff; --line:#223041; --ok:#3fb950; }
+    *{box-sizing:border-box} body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Arial,sans-serif;background:linear-gradient(180deg,#0b0f14 0%,#0d131b 100%);color:var(--text);line-height:1.55}
+    .wrap{max-width:1040px;margin:0 auto;padding:40px 20px 64px}
+    .hero{padding:28px;border:1px solid var(--line);background:radial-gradient(1200px 400px at 10% -20%,rgba(247,129,102,.18),transparent 60%),radial-gradient(900px 400px at 90% 0%,rgba(88,166,255,.12),transparent 60%),var(--panel);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .badge{display:inline-block;padding:6px 10px;border:1px solid #3a2a26;background:rgba(247,129,102,.12);color:#ffb4a6;border-radius:999px;font-size:12px;letter-spacing:.3px;margin-bottom:14px}
+    h1{margin:0 0 10px;font-size:40px;line-height:1.1} h1 .accent{color:var(--accent)} .lead{margin:0;color:var(--muted);max-width:900px;font-size:17px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:20px}
+    .card{grid-column:span 12;padding:20px;border:1px solid var(--line);background:var(--panel2);border-radius:14px}
+    @media(min-width:860px){.half{grid-column:span 6}}
+    h2{margin:0 0 10px;font-size:20px;color:#fff} p{margin:0 0 10px;color:var(--muted)} ul{margin:8px 0 0 18px;color:var(--muted);padding:0} li{margin:6px 0}
+    code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:13px}
+    pre{margin:10px 0 0;padding:14px;background:#0a0f15;border:1px solid #1d2a39;border-radius:10px;overflow-x:auto;color:#d7e3ef}
+    .k{color:var(--accent2)} .ok{color:var(--ok)} .footer{margin-top:22px;color:#7f8b96;font-size:13px}
+    a{color:var(--accent2);text-decoration:none} a:hover{text-decoration:underline}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#132235;border:1px solid #223a57;color:#9cc2ff;font-size:12px}
   </style>
 </head>
 <body>
   <main class="wrap">
     <section class="hero">
-      <div class="badge">BETA v0.1 mai5 • UEFI x86_64 • 100% Rust</div>
-      <h1>RustOS <span class="accent">Beta v0.1 mai5</span></h1>
+      <div class="badge">BETA v0.2 mai6 • UEFI x86_64 • 100% Rust</div>
+      <h1>RustOS <span class="accent">Beta v0.2 mai6</span></h1>
       <p class="lead">
         Sistema operacional experimental em Rust com bootloader UEFI, microkernel <strong>Kerma</strong> e espaço de usuário
-        <strong>USR</strong>. Nesta versão o <strong>GOP fica no microkernel</strong> e o espaço de usuário desenha na tela
-        através do <strong>driver de vídeo separado</strong> (<code>video.dr</code>, binário próprio, <strong>não embutido no usr.esp</strong>), usando um handoff de framebuffer.
+        <strong>USR</strong>. O <strong>GOP fica no microkernel</strong>; no userspace a <strong>RGE</strong> (<code>rge.bib</code>) desenha a frase do sistema,
+        o <strong>DM</strong> (<code>dm.bib</code>) gerencia display por debaixo dos panos e o <strong>driver de vídeo</strong> (<code>video.dr</code>) permanece ativo — tudo separado, sem embutir no <code>usr.esp</code>.
       </p>
     </section>
 
@@ -100,11 +38,10 @@
       <section class="card half">
         <h2>Fluxo de boot</h2>
         <ul>
-          <li><strong>Bootloader</strong> (<code>EFI/BOOT/BOOTX64.EFI</code>) — primeiro estágio.</li>
-          <li>Exibe <code>Iniciar Rust mai5</code>.</li>
-          <li>Aguarda 3 segundos e carrega <code>kerma.r</code>.</li>
-          <li><strong>Kerma</strong> inicializa memória, IPC e GOP, publica o handoff de vídeo, espera 3s e carrega <code>/usr/usr.esp</code>.</li>
-          <li><strong>USR</strong> monta o RustFS, carrega o driver <code>video.dr</code> e desenha pela framebuffer (sem GOP).</li>
+          <li><strong>Bootloader</strong> (<code>EFI/BOOT/BOOTX64.EFI</code>) exibe <code>Iniciar Rust mai6</code>.</li>
+          <li>Aguarda 3s e carrega <code>kerma.r</code>.</li>
+          <li><strong>Kerma</strong> inicializa memória, IPC e GOP, publica o handoff, espera 3s e carrega <code>/usr/usr.esp</code>.</li>
+          <li><strong>USR</strong> carrega <code>rge.bib</code> (desenha), <code>dm.bib</code> (display, por baixo dos panos) e <code>video.dr</code> (driver ativo).</li>
         </ul>
       </section>
 
@@ -121,26 +58,43 @@
       <section class="card half">
         <h2>O que o USR faz</h2>
         <ul>
-          <li>Monta o <strong>RustFS</strong> em RAM (arquivos em <code>/usr/rustfs</code>).</li>
-          <li><strong>Maestro do userspace:</strong> carrega e usa o <strong>driver de vídeo separado</strong> <code>/usr/rustfs/drivers/video.dr</code> (não embutido no <code>usr.esp</code>).</li>
-          <li>O driver usa o handoff do Kerma (sem GOP) para desenhar e devolve controle ao <code>usr.esp</code>.</li>
+          <li>Carrega drivers/bibliotecas em RAM a partir da ISO.</li>
+          <li><strong>Maestro do userspace:</strong> carrega <code>/usr/bibliotecas/rge.bib</code>, <code>/usr/bibliotecas/dm.bib</code> e <code>/usr/drivers/video.dr</code> (separados).</li>
+          <li>A RGE desenha a frase usando o motor gráfico; o DM roda por baixo dos panos; o driver de vídeo permanece ativo.</li>
           <li>Conversa com o Kerma via IPC (silencioso).</li>
-          <li>Exibe somente <code>RustOS Beta v0.1 mai5</code> e permanece em execução.</li>
+        </ul>
+      </section>
+
+      <section class="card half">
+        <h2>Biblioteca RGE (rge.bib)</h2>
+        <p>Biblioteca gráfica separada (arquivo próprio):</p>
+        <ul>
+          <li>Pixels, linhas, retângulos e círculos.</li>
+          <li>Fontes, imagens, cores e clipping.</li>
+          <li>Composição, superfícies e buffers gráficos.</li>
+          <li>Atualização parcial da tela.</li>
+        </ul>
+      </section>
+
+      <section class="card half">
+        <h2>Display Manager DM (dm.bib)</h2>
+        <p>Segunda biblioteca, separada (por debaixo dos panos):</p>
+        <ul>
+          <li>Monitores, resoluções, taxas e modos de vídeo.</li>
+          <li>Conexões HDMI, DisplayPort e VGA; saída e monitor principal.</li>
+          <li>Orientação, hotplug e eventos de vídeo.</li>
+          <li>Comunicação com driver de vídeo e Graphics Engine.</li>
         </ul>
       </section>
 
       <section class="card half">
         <h2>Driver de vídeo (video.dr)</h2>
-        <p>Driver no espaço de usuário, com handoff do Kerma:</p>
+        <p>Driver separado no espaço de usuário (handoff do Kerma, sem GOP):</p>
         <ul>
-          <li>Detecção PCI e identificação de fabricante/modelo da GPU.</li>
-          <li>Inicialização/comunicação com hardware gráfico.</li>
-          <li>VRAM, mapeamento de memória gráfica e framebuffer direto.</li>
-          <li>Formatos de pixel, resolução/modos, monitor e saída de vídeo.</li>
-          <li>Buffers gráficos, double/triple buffering e VSync.</li>
-          <li>Interrupções, DMA, aceleração 2D, comandos e fila de execução.</li>
-          <li>Contextos gráficos, energia, erros/recuperação e hotplug.</li>
-          <li>Comunicação com o subsistema gráfico do SO.</li>
+          <li>PCI/GPU, VRAM, framebuffer, modos e formatos de pixel.</li>
+          <li>Buffers, VSync, DMA, interrupções e aceleração/comandos.</li>
+          <li>Contextos, energia, erros/recuperação e hotplug.</li>
+          <li>Permanece ativo; não sobrescreve o desenho feito pela RGE.</li>
         </ul>
       </section>
     </div>
@@ -148,24 +102,13 @@
     <section class="card" style="margin-top:16px;">
       <h2>Sequência (resumo)</h2>
       <pre><code>UEFI firmware
-  -> EFI/BOOT/BOOTX64.EFI   ("Iniciar Rust mai5", espera 3s)
-  -> /kerma.r               (memória + IPC + GOP/handoff, espera 3s)
-  -> /usr/usr.esp           (MAESTRO: RustFS + IPC + carrega/usa driver separado video.dr)
-  -> /usr/rustfs/drivers/video.dr (driver separado, sem GOP; desenha e retorna)
-  -> /usr/usr.esp           (retoma controle e permanece em execução)
-  -> tela: "RustOS Beta v0.1 mai5" (desenhado pelo driver de vídeo no userspace)</code></pre>
-    </section>
-
-    <section class="card" style="margin-top:16px;">
-      <h2>IPC (Kerma &lt;-&gt; USR)</h2>
-      <ul>
-        <li><strong>Mensagens:</strong> filas por porta, payload fixo.</li>
-        <li><strong>Portas:</strong> <code>PORTA_KERMA</code> / <code>PORTA_USR</code>.</li>
-        <li><strong>PIDs:</strong> <code>PID_KERMA</code> / <code>PID_USR</code>.</li>
-        <li><strong>Envio/recebimento:</strong> <code>enviar()</code> / <code>receber()</code>.</li>
-        <li><strong>Permissões:</strong> regras explícitas por PID+porta (padrão: negar).</li>
-        <li><strong>Conversa:</strong> <code>KERMA-&gt;USR:OLA</code> e <code>USR-&gt;KERMA:OK</code> (silenciosa).</li>
-      </ul>
+  -> EFI/BOOT/BOOTX64.EFI      ("Iniciar Rust mai6", espera 3s)
+  -> /kerma.r                  (memória + IPC + GOP/handoff, espera 3s)
+  -> /usr/usr.esp              (carrega RGE + DM + driver)
+  -> /usr/bibliotecas/rge.bib  (desenha a frase com o motor gráfico RGE e retorna)
+  -> /usr/bibliotecas/dm.bib   (Display Manager por debaixo dos panos e retorna)
+  -> /usr/drivers/video.dr     (driver de vídeo ativo, sem sobrescrever a tela)
+  -> tela: "RustOS Beta v0.2 mai6"</code></pre>
     </section>
 
     <section class="card" style="margin-top:16px;">
@@ -174,25 +117,23 @@
 ├── rust.img                  # FAT (apenas EFI/BOOT/BOOTX64.EFI)
 ├── kerma.r                   # microkernel (2º estágio, dono do GOP)
 └── usr/
-    ├── usr.esp               # espaço de usuário (3º estágio, sem GOP)
-    └── rustfs/               # arquivos do RustFS
-        └── drivers/
-            └── video.dr      # driver de vídeo SEPARADO (não embutido no usr.esp)</code></pre>
+    ├── usr.esp               # espaço de usuário (3º estágio)
+    ├── bibliotecas/
+    │   ├── rge.bib           # biblioteca gráfica RGE (separada)
+    │   └── dm.bib            # Display Manager DM (separado)
+    └── drivers/
+        └── video.dr          # driver de vídeo (separado)</code></pre>
     </section>
 
     <section class="card" style="margin-top:16px;">
       <h2>Compilar e executar</h2>
-      <pre><code>./scripts/compile.sh
+      <pre><code>./compile.sh
 
 qemu-system-x86_64 -bios /usr/share/OVMF/OVMF_CODE.fd -cdrom RustOS-Beta.iso</code></pre>
+      <p style="margin-top:10px;">Cada componente tem sua própria pasta <code>cargos/</code> e <code>restos/</code> (em <code>restos/</code> fica só o binário gerado daquele componente).</p>
     </section>
 
-    <section class="card" style="margin-top:16px;">
-      <h2>Licença</h2>
-      <p>Este projeto usa uma licença <strong>source-available (somente visualização)</strong>. Você pode ver e estudar o código, mas <strong>não pode modificar</strong> nem criar obras derivadas. Consulte o arquivo <code>LICENSE</code> para os termos completos.</p>
-    </section>
-
-    <p class="footer">RustOS Beta v0.1 mai5 — bootloader + Kerma microkernel (GOP) + USR/RustFS + driver de vídeo (video.dr) + IPC. Licença: view-only (sem modificação).</p>
+    <p class="footer">RustOS Beta v0.2 mai6 — bootloader + Kerma (GOP) + USR + RGE (rge.bib) + DM (dm.bib) + driver de vídeo (video.dr) + IPC. Licença: view-only (sem modificação).</p>
   </main>
 </body>
 </html>

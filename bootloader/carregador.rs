@@ -22,7 +22,7 @@ pub fn carregar_kerma_da_iso() -> Result<Vec<u8>, &'static str> {
 
     for handle in handles.iter().copied() {
         if let Ok(mut block) = boot::open_protocol_exclusive::<BlockIO>(handle) {
-            if let Ok(buf) = rustos::iso::ler_arquivo(&mut block, &[b"KERMA.R".as_slice()]) {
+            if let Ok(buf) = crate::iso::ler_arquivo(&mut block, &[b"KERMA.R".as_slice()]) {
                 return Ok(buf);
             }
         }

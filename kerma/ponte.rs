@@ -1,4 +1,4 @@
-use rustos::ipc::{self, PonteIpc, PID_KERMA, PID_USR, PORTA_KERMA, PORTA_USR};
+use crate::ipc::{self, PonteIpc, PID_KERMA, PID_USR, PORTA_KERMA, PORTA_USR};
 use uefi::boot;
 
 static mut PONTE: PonteIpc = PonteIpc::nova();
