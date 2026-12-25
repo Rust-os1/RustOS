@@ -1,9 +1,10 @@
 //! Terceiro estágio do RustOS (espaço de usuário): usr.esp
 //!
-//! Responsável por inicializar e montar o RustFS (sistema de arquivos do RustOS)
-//! em RAM, carregando os arquivos do RustFS localizados em /usr/rustfs na ISO.
-//! Também faz a conversa IPC com o Kerma (sem mensagens novas na tela).
-//! Após montar, exibe apenas a versão do sistema e permanece em execução.
+//! - Monta o RustFS em RAM (carregando /usr/rustfs da ISO).
+//! - Faz a conversa IPC com o Kerma (silencioso).
+//! - Localiza e inicia o driver de vídeo SEPARADO (/usr/rustfs/drivers/video.dr).
+//!   O driver NÃO está embutido no usr.esp: é um binário próprio carregado em runtime.
+//! - O GOP pertence ao Kerma; o desenho é feito pelo driver de vídeo.
 
 #![no_main]
 #![no_std]
@@ -16,25 +17,34 @@ mod tela;
 
 use uefi::prelude::*;
 
-const VERSAO: &str = "RustOS Beta v0.1 mai4";
-
 #[entry]
 fn main() -> Status {
     uefi::helpers::init().unwrap();
 
-    let mut console = tela::abrir_conso().expect("falha ao abrir GOP");
+    // 1) Monta RustFS em RAM (inclui /usr/rustfs/drivers/video.dr).
+    let volume = rustfs_montagem::carregar_e_montar();
 
-    // Carrega arquivos do RustFS a partir da ISO (/usr/rustfs) e monta em RAM.
-    let _volume = rustfs_montagem::carregar_e_montar();
-
-    // Conversa IPC com o kerma (silencioso, sem novas mensagens na tela).
+    // 2) Conversa IPC com o kerma (silencioso, sem novas mensagens na tela).
     ponte::conversar_com_kerma();
 
-    // Exibe somente a versão solicitada.
-    console.limpar();
-    let _ = console.escrever(VERSAO, 10, 10);
-
-    loop {
-        core::hint::spin_loop();
+    // 3) Carrega e inicia o driver de vídeo separado (video.dr) a partir do RustFS.
+    //    O driver é um binário independente, não embutido no usr.esp.
+    if let Some(arq) = volume.buscar(b"DRIVERS/VIDEO.DR") {
+        let buf: &[u8] = &arq.dados;
+        if let Ok(image) = boot::load_image(
+            boot::image_handle(),
+            boot::LoadImageSource::FromBuffer { buffer: buf, file_path: None },
+        ) {
+            let _ = boot::start_image(image);
+            // se o driver retornar, cai no fallback abaixo
+        }
     }
+
+    // Fallback mínimo (sem driver): usa handoff do Kerma apenas para não ficar em tela preta.
+    if let Some(mut c) = tela::abrir_conso_do_handoff() {
+        c.limpar();
+        let _ = c.escrever("RustOS Beta v0.1 mai5", 10, 10);
+    }
+
+    loop { core::hint::spin_loop(); }
 }

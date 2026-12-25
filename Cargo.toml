@@ -4,5 +4,6 @@ members = [
   "bootloader",
   "kerma",
   "usr",
+  "drivers/video",
 ]
 resolver = "2"

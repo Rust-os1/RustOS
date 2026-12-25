@@ -25,13 +25,17 @@ cargo build --target x86_64-unknown-uefi
 BOOT_EFI="target/x86_64-unknown-uefi/debug/rustos.efi"
 KERMA_EFI="target/x86_64-unknown-uefi/debug/kerma.efi"
 USR_EFI="target/x86_64-unknown-uefi/debug/usr.efi"
+VIDEO_EFI="target/x86_64-unknown-uefi/debug/video_driver.efi"
 
 # 3. Artefatos gerados em suas pastas de origem.
-mkdir -p dist/EFI/BOOT
+mkdir -p dist/EFI/BOOT dist/usr/rustfs/drivers usr/rustfs/drivers
 cp "$BOOT_EFI" bootloader/BOOTX64.EFI
 cp "$BOOT_EFI" dist/EFI/BOOT/BOOTX64.EFI
 cp "$KERMA_EFI" kerma/kerma.r
 cp "$USR_EFI" usr/usr.esp
+# Driver de vídeo SEPARADO (não embutido no usr.esp)
+cp "$VIDEO_EFI" usr/rustfs/drivers/video.dr
+cp "$VIDEO_EFI" dist/usr/rustfs/drivers/video.dr
 
 # 4. Preparar o diretório da ISO (conteúdo real/visível).
 TMP_DIR="$(mktemp -d)"

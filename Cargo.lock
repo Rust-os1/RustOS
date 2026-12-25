@@ -222,3 +222,12 @@ dependencies = [
  "rustos-shared",
  "uefi",
 ]
+
+[[package]]
+name = "video-driver"
+version = "0.1.0"
+dependencies = [
+ "embedded-graphics",
+ "rustos-shared",
+ "uefi",
+]

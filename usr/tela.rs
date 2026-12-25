@@ -1,16 +1,16 @@
-use rustos::console::Console;
-use uefi::boot;
-use uefi::proto::console::gop::{GraphicsOutput, PixelFormat};
-use uefi::Result;
+use rustos::console::{Console, FormatoPixel};
+use rustos::video;
 
-pub fn abrir_conso() -> Result<Console> {
-    let handle = boot::get_handle_for_protocol::<GraphicsOutput>()?;
-    let mut gop = boot::open_protocol_exclusive::<GraphicsOutput>(handle)?;
-    if let Some(mode) = gop
-        .modes()
-        .find(|m| matches!(m.info().pixel_format(), PixelFormat::Rgb | PixelFormat::Bgr))
-    {
-        gop.set_mode(&mode)?;
-    }
-    Ok(Console::novo_a_partir_do_gop(gop))
+/// Cria o console a partir do handoff de vídeo publicado pelo Kerma.
+/// Não usa GOP: o GOP pertence ao microkernel.
+pub fn abrir_conso_do_handoff() -> Option<Console> {
+    let h = unsafe { video::obter() }?;
+    Some(Console::novo_a_partir_de_framebuffer(
+        h.fb_base,
+        h.fb_size as usize,
+        h.largura as usize,
+        h.altura as usize,
+        h.stride_pixels as usize,
+        FormatoPixel::de_u32(h.formato),
+    ))
 }

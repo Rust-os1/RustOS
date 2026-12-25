@@ -1,6 +1,6 @@
 //! Aplicativo UEFI do bootloader "Iniciar Rust".
 //!
-//! Mostra "Iniciar Rust mai4", aguarda 3 segundos e carrega o kerma.r.
+//! Mostra "Iniciar Rust mai5", aguarda 3 segundos e carrega o kerma.r.
 //! O kerma.r é lido da ISO (ISO9660) via BlockIO.
 
 #![no_main]
@@ -13,7 +13,7 @@ mod tela;
 
 use uefi::prelude::*;
 
-const TEXTO: &str = "Iniciar Rust mai4";
+const TEXTO: &str = "Iniciar Rust mai5";
 
 #[entry]
 fn main() -> Status {
