@@ -26,9 +26,12 @@ BOOT_EFI="target/x86_64-unknown-uefi/debug/rustos.efi"
 KERMA_EFI="target/x86_64-unknown-uefi/debug/kerma.efi"
 USR_EFI="target/x86_64-unknown-uefi/debug/usr.efi"
 
-# 3. Artefato local do bootloader.
+# 3. Artefatos gerados em suas pastas de origem.
 mkdir -p dist/EFI/BOOT
+cp "$BOOT_EFI" bootloader/BOOTX64.EFI
 cp "$BOOT_EFI" dist/EFI/BOOT/BOOTX64.EFI
+cp "$KERMA_EFI" kerma/kerma.r
+cp "$USR_EFI" usr/usr.esp
 
 # 4. Preparar o diretório da ISO (conteúdo real/visível).
 TMP_DIR="$(mktemp -d)"
