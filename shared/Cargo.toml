@@ -1,0 +1,13 @@
+[package]
+name = "rustos-shared"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "rustos"
+path = "src/lib.rs"
+
+[dependencies]
+uefi = { version = "0.42", features = ["logger", "panic_handler", "alloc", "global_allocator"] }
+embedded-graphics = "0.8"

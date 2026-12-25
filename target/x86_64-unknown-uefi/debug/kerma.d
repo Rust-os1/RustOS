@@ -1,1 +1,1 @@
-/root/RustOS/target/x86_64-unknown-uefi/debug/kerma.efi: /root/RustOS/src/bin/kerma.rs /root/RustOS/src/console.rs /root/RustOS/src/lib.rs
+/root/RustOS/target/x86_64-unknown-uefi/debug/kerma.efi: /root/RustOS/kerma/main.rs /root/RustOS/shared/src/console.rs /root/RustOS/shared/src/iso.rs /root/RustOS/shared/src/lib.rs /root/RustOS/shared/src/rustfs/arquivo.rs /root/RustOS/shared/src/rustfs/mod.rs /root/RustOS/shared/src/rustfs/volume.rs

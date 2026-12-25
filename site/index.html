@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RustOS Beta v0.1 mai2</title>
+  <title>RustOS Beta v0.1 mai3</title>
   <style>
     :root {
       --bg: #0b0f14;
@@ -45,10 +45,7 @@
       font-size: 0.85rem;
       margin-bottom: 14px;
     }
-    .highlight {
-      color: var(--accent);
-      font-weight: 700;
-    }
+    .highlight { color: var(--accent); font-weight: 700; }
     code, pre {
       font-family: inherit;
       background: #0a1017;
@@ -68,18 +65,18 @@
 <body>
   <main class="wrap">
     <section class="card">
-      <div class="badge">100% Rust • UEFI • Microkernel</div>
-      <h1>RustOS Beta v0.1 mai2</h1>
-      <p class="muted">Sistema experimental em Rust com bootloader UEFI e microkernel Kerma.</p>
+      <div class="badge">100% Rust • UEFI • Microkernel • RustFS</div>
+      <h1>RustOS Beta v0.1 mai3</h1>
+      <p class="muted">Sistema experimental em Rust com bootloader UEFI, microkernel Kerma e espaço de usuário USR.</p>
       <p>Bootloader (primeiro espaço):</p>
-      <h2 class="highlight">"Iniciar Rust mai2"</h2>
-      <p>Após 3 segundos, o bootloader lê a ISO9660 (BlockIO), carrega o <code>kerma.r</code> e passa o controle total para o microkernel.</p>
+      <h2 class="highlight">"Iniciar Rust mai3"</h2>
+      <p>O bootloader aguarda 3 segundos e transfere o controle para o <code>kerma.r</code>. O Kerma aguarda mais 3 segundos e transfere o controle para <code>usr/usr.esp</code>.</p>
     </section>
 
     <div class="grid">
       <section class="card">
         <h2>Kerma (segundo espaço)</h2>
-        <p>O <strong>Kerma</strong> é um microkernel 100% em Rust. Ele mostra na tela tudo o que faz em tempo real e, ao finalizar a inicialização, deixa o sistema rodando.</p>
+        <p>O <strong>Kerma</strong> é um microkernel 100% em Rust. Ele inicializa o básico do sistema e faz a ponte para o terceiro estágio.</p>
         <ul>
           <li>Gerencia memória.</li>
           <li>Agenda processos/threads.</li>
@@ -88,11 +85,13 @@
       </section>
 
       <section class="card">
-        <h2>O que o Kerma não faz</h2>
+        <h2>USR + RustFS (terceiro espaço)</h2>
+        <p>O <strong>usr.esp</strong> é o espaço de usuário 100% em Rust. Ele inicializa o sistema de arquivos do RustOS.</p>
         <ul>
-          <li>Drivers de dispositivo (rede, vídeo, armazenamento).</li>
-          <li>Sistemas de arquivos e pilhas de protocolo.</li>
-          <li>Serviços de alto nível de criação/gerência de processos e políticas complexas.</li>
+          <li>Carrega os arquivos do RustFS de <code>/usr/rustfs</code> na ISO.</li>
+          <li>Inicializa e monta o RustFS em RAM.</li>
+          <li>Exibe somente <code>RustOS Beta v0.1 mai3</code>.</li>
+          <li>Permanece em execução (sem desligar/reiniciar/retornar).</li>
         </ul>
       </section>
     </div>
@@ -101,24 +100,31 @@
       <h2>Fluxo de boot</h2>
       <ul>
         <li><strong>UEFI</strong> inicia <code>EFI/BOOT/BOOTX64.EFI</code> (dentro do <code>rust.img</code>).</li>
-        <li>Bootloader exibe <code>Iniciar Rust mai2</code> e aguarda 3 segundos.</li>
-        <li>Bootloader lê a ISO9660 via BlockIO, carrega <code>\kerma.r</code> (raiz da ISO) e passa o controle total.</li>
-        <li>Kerma inicializa memória, IPC e escalonador, depois entra no loop do kernel.</li>
+        <li>Bootloader exibe <code>Iniciar Rust mai3</code> e aguarda 3 segundos.</li>
+        <li>Bootloader carrega <code>\kerma.r</code> (raiz da ISO) e passa o controle.</li>
+        <li>Kerma inicializa o microkernel, aguarda 3 segundos e carrega <code>/usr/usr.esp</code>.</li>
+        <li><code>usr.esp</code> monta o RustFS em RAM e mostra apenas <code>RustOS Beta v0.1 mai3</code>.</li>
       </ul>
     </section>
 
     <section class="card">
-      <h2>Compilar e executar</h2>
-      <pre><code>bash compile.sh
-qemu-system-x86_64 \
-  -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
-  -drive if=pflash,format=raw,file=/usr/share/OVMF/OVMF_VARS_4M.fd \
-  -cdrom RustOS-Beta.iso \
-  -serial none \
-  -display gtk</code></pre>
+      <h2>Estrutura da ISO</h2>
+      <pre><code>RustOS-Beta.iso
+├── rust.img                  # FAT (apenas EFI/BOOT/BOOTX64.EFI)
+├── kerma.r                   # microkernel (2º estágio)
+└── usr/
+    ├── usr.esp               # espaço de usuário (3º estágio)
+    └── rustfs/               # arquivos do RustFS (separados, vazio por enquanto)</code></pre>
     </section>
 
-    <p class="footer">RustOS Beta v0.1 mai2 — bootloader + Kerma microkernel.</p>
+    <section class="card">
+      <h2>Compilar e executar</h2>
+      <pre><code>./scripts/compile.sh
+
+qemu-system-x86_64 -bios /usr/share/OVMF/OVMF_CODE.fd -cdrom RustOS-Beta.iso</code></pre>
+    </section>
+
+    <p class="footer">RustOS Beta v0.1 mai3 — bootloader + Kerma microkernel + USR/RustFS.</p>
   </main>
 </body>
 </html>

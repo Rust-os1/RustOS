@@ -1,1 +1,1 @@
-/root/RustOS/target/x86_64-unknown-uefi/debug/rustos.efi: /root/RustOS/src/console.rs /root/RustOS/src/lib.rs /root/RustOS/src/main.rs
+/root/RustOS/target/x86_64-unknown-uefi/debug/rustos.efi: /root/RustOS/bootloader/main.rs /root/RustOS/shared/src/console.rs /root/RustOS/shared/src/iso.rs /root/RustOS/shared/src/lib.rs /root/RustOS/shared/src/rustfs/arquivo.rs /root/RustOS/shared/src/rustfs/mod.rs /root/RustOS/shared/src/rustfs/volume.rs

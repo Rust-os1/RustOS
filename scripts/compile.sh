@@ -1,9 +1,11 @@
 #!/bin/bash
-# Compila o bootloader RustOS e gera a ISO final.
+# Compila o RustOS e gera a ISO final.
 #
-# Layout:
+# Layout da ISO:
 #   - rust.img (visível na ISO): contém apenas EFI/BOOT/BOOTX64.EFI (bootloader)
-#   - kerma.r (visível na ISO): microkernel, carregado pelo bootloader via ISO9660 (BlockIO)
+#   - kerma.r (visível na ISO): microkernel, carregado pelo bootloader
+#   - usr/usr.esp (visível na ISO): terceiro estágio (espaço de usuário)
+#   - usr/rustfs/* (visível na ISO): arquivos do RustFS, montado em RAM pelo usr.esp
 set -e
 
 # Sempre trabalhar no diretório raiz do projeto.
@@ -22,6 +24,7 @@ cargo build --target x86_64-unknown-uefi
 # 2. Caminhos dos binários EFI gerados.
 BOOT_EFI="target/x86_64-unknown-uefi/debug/rustos.efi"
 KERMA_EFI="target/x86_64-unknown-uefi/debug/kerma.efi"
+USR_EFI="target/x86_64-unknown-uefi/debug/usr.efi"
 
 # 3. Artefato local do bootloader.
 mkdir -p dist/EFI/BOOT
@@ -31,7 +34,7 @@ cp "$BOOT_EFI" dist/EFI/BOOT/BOOTX64.EFI
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 ISO_DIR="$TMP_DIR/iso_root"
-mkdir -p "$ISO_DIR"
+mkdir -p "$ISO_DIR/usr/rustfs"
 
 # 5. Criar rust.img (visível) com apenas o bootloader (tamanho mínimo).
 ESP="$ISO_DIR/rust.img"
@@ -49,7 +52,15 @@ mcopy -i "$ESP" "$BOOT_EFI" ::/EFI/BOOT/BOOTX64.EFI
 # 6. Colocar o kerma.r na ISO (fora do rust.img).
 cp "$KERMA_EFI" "$ISO_DIR/kerma.r"
 
-# 7. Criar a ISO final.
+# 7. Colocar o terceiro estágio usr.esp na pasta /usr da ISO.
+cp "$USR_EFI" "$ISO_DIR/usr/usr.esp"
+
+# 8. Copiar arquivos do RustFS (separados) para /usr/rustfs na ISO.
+if [ -d "usr/rustfs" ]; then
+  cp -r usr/rustfs/. "$ISO_DIR/usr/rustfs/"
+fi
+
+# 9. Criar a ISO final.
 xorriso -as mkisofs \
   -R -J -V RUSTOS -iso-level 3 \
   -e /rust.img -no-emul-boot \

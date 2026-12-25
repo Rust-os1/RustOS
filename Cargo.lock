@@ -27,6 +27,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
+name = "bootloader"
+version = "0.1.0"
+dependencies = [
+ "rustos-shared",
+ "uefi",
+]
+
+[[package]]
 name = "byteorder"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -62,6 +70,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4"
 dependencies = [
  "num-traits",
+]
+
+[[package]]
+name = "kerma"
+version = "0.1.0"
+dependencies = [
+ "rustos-shared",
+ "uefi",
 ]
 
 [[package]]
@@ -124,7 +140,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustos"
+name = "rustos-shared"
 version = "0.1.0"
 dependencies = [
  "embedded-graphics",
@@ -198,3 +214,11 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+
+[[package]]
+name = "usr"
+version = "0.1.0"
+dependencies = [
+ "rustos-shared",
+ "uefi",
+]
