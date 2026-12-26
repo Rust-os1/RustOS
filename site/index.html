@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RustOS Beta v0.2 mai8</title>
+  <title>RustOS Beta v0.2 mai9</title>
   <style>
     :root { --bg:#0b0f14; --panel:#121821; --panel2:#0f141c; --text:#e6edf3; --muted:#9aa7b2; --accent:#f78166; --accent2:#58a6ff; --line:#223041; --ok:#3fb950; }
     *{box-sizing:border-box} body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Arial,sans-serif;background:linear-gradient(180deg,#0b0f14 0%,#0d131b 100%);color:var(--text);line-height:1.55}
@@ -25,12 +25,11 @@
 <body>
   <main class="wrap">
     <section class="hero">
-      <div class="badge">BETA v0.2 mai8 • UEFI x86_64 • 100% Rust</div>
-      <h1>RustOS <span class="accent">Beta v0.2 mai8</span></h1>
+      <div class="badge">BETA v0.2 mai9 • UEFI x86_64 • 100% Rust</div>
+      <h1>RustOS <span class="accent">Beta v0.2 mai9</span></h1>
       <p class="lead">
         Sistema operacional experimental em Rust com bootloader UEFI, microkernel <strong>Kerma</strong> e espaço de usuário
-        <strong>USR</strong>. O <strong>GOP fica no microkernel</strong>; no userspace a <strong>RGE</strong> (<code>rge.bib</code>) inicializa o motor gráfico, a <strong>IL</strong> (<code>il.bib</code>) exibe a logo, a <strong>FL</strong> (<code>fl.bib</code>) renderiza a frase do sistema com fontes,
-        o <strong>DM</strong> (<code>dm.bib</code>) gerencia display, a <strong>WM</strong> (<code>wm.bib</code>) gerencia janelas, a <strong>IM</strong> (<code>im.bib</code>) gerencia entrada, a <strong>EM</strong> (<code>em.bib</code>) gerencia eventos, a <strong>UI</strong> (<code>ui.bib</code>) fornece framework de interface e os drivers <strong>PS/2</strong> (<code>ps_teclado.dr</code>, <code>ps_mouse.dr</code>) rodam por debaixo dos panos; o <strong>driver de vídeo</strong> (<code>video.dr</code>) permanece ativo — tudo separado, sem embutir no <code>usr.esp</code>.
+        <strong>USR</strong>. O <strong>GOP fica no microkernel</strong>; no userspace a <strong>RGE</strong> (<code>rge.bib</code>) inicializa o motor gráfico, a <strong>IL</strong> (<code>il.bib</code>) exibe a logo e, após 3 segundos, o <strong>Desktop Environment (DE)</strong> (embutido no <code>usr.esp</code>, mesmo binário) integra <strong>FL/DM/WM/PS2/IM/EM/UI</strong> e mostra a interface completa: papel de parede, barra de tarefas, menu iniciar, bandeja, relógio/calendário, notificações e mouse.
       </p>
     </section>
 
@@ -38,10 +37,10 @@
       <section class="card half">
         <h2>Fluxo de boot</h2>
         <ul>
-          <li><strong>Bootloader</strong> (<code>EFI/BOOT/BOOTX64.EFI</code>) exibe <code>Iniciar Rust mai8</code>.</li>
+          <li><strong>Bootloader</strong> (<code>EFI/BOOT/BOOTX64.EFI</code>) exibe <code>Iniciar Rust mai9</code>.</li>
           <li>Aguarda 3s e carrega <code>kerma.r</code>.</li>
           <li><strong>Kerma</strong> inicializa memória, IPC e GOP, publica o handoff, espera 3s e carrega <code>/usr/usr.esp</code>.</li>
-          <li><strong>USR</strong> carrega <code>rge.bib</code>, exibe <code>logo.png</code> via <code>il.bib</code> (3s), depois carrega <code>fl.bib</code>, <code>dm.bib</code>, <code>wm.bib</code>, <code>ps_teclado.dr</code>, <code>ps_mouse.dr</code>, <code>im.bib</code>, <code>em.bib</code>, <code>ui.bib</code> e <code>video.dr</code>.</li>
+          <li><strong>USR</strong> carrega <code>rge.bib</code>, exibe <code>logo.png</code> via <code>il.bib</code> (3s), carrega <code>fl/dm/wm/ps2/im/em/ui</code> e inicia o <strong>DE</strong>.</li>
         </ul>
       </section>
 
@@ -59,8 +58,8 @@
         <h2>O que o USR faz</h2>
         <ul>
           <li>Carrega drivers/bibliotecas em RAM a partir da ISO.</li>
-          <li><strong>Maestro do userspace:</strong> carrega bibliotecas e drivers separados (<code>rge.bib</code>, <code>fl.bib</code>, <code>dm.bib</code>, <code>wm.bib</code>, <code>ps_teclado.dr</code>, <code>ps_mouse.dr</code>, <code>im.bib</code>, <code>em.bib</code>, <code>ui.bib</code>, <code>video.dr</code>).</li>
-          <li>A IL disponibiliza a logo (usr.esp exibe por 3s); depois a FL renderiza a frase do sistema; os demais componentes rodam por baixo dos panos.</li>
+          <li><strong>Maestro do userspace:</strong> carrega bibliotecas/drivers separados e inicia o <strong>Desktop Environment (DE)</strong>.</li>
+          <li>A IL disponibiliza a logo (usr.esp exibe por 3s); depois o DE monta a interface completa.</li>
           <li>Conversa com o Kerma via IPC (silencioso).</li>
         </ul>
       </section>
@@ -177,22 +176,40 @@
     <section class="card" style="margin-top:16px;">
       <h2>Sequência (resumo)</h2>
       <pre><code>UEFI firmware
-  -> EFI/BOOT/BOOTX64.EFI      ("Iniciar Rust mai8", espera 3s)
+  -> EFI/BOOT/BOOTX64.EFI      ("Iniciar Rust mai9", espera 3s)
   -> /kerma.r                  (memória + IPC + GOP/handoff, espera 3s)
-  -> /usr/usr.esp              (carrega RGE + FL + DM + WM + PS/2 + IM + EM + UI + driver de vídeo)
+  -> /usr/usr.esp              (carrega RGE + IL, exibe logo, espera 3s)
   -> /usr/bibliotecas/rge.bib  (inicializa RGE por debaixo dos panos e retorna)
   -> /usr/bibliotecas/il.bib   (exibe usr/imagens/logo.png e retorna)
   -> (espera 3 segundos)
-  -> /usr/bibliotecas/fl.bib   (renderiza a frase em buffer offscreen e disponibiliza ao usr.esp (maestro))
-  -> /usr/bibliotecas/dm.bib   (Display Manager por debaixo dos panos e retorna)
-  -> /usr/bibliotecas/wm.bib   (Window Manager por debaixo dos panos e retorna)
-  -> /usr/drivers/ps_teclado.dr (PS/2 teclado, por debaixo dos panos)
-  -> /usr/drivers/ps_mouse.dr   (PS/2 mouse, por debaixo dos panos)
-  -> /usr/bibliotecas/im.bib   (Input Manager por debaixo dos panos e retorna)
-  -> /usr/bibliotecas/em.bib   (Event Manager por debaixo dos panos e retorna)
-  -> /usr/bibliotecas/ui.bib   (UI Framework por debaixo dos panos e retorna)
-  -> /usr/drivers/video.dr     (driver de vídeo ativo, sem sobrescrever a tela)
-  -> tela: "RustOS Beta v0.2 mai8"</code></pre>
+  -> carrega FL/DM/WM/PS2/IM/EM/UI (bibliotecas/drivers separados)
+  -> DE (Desktop Environment, embutido no usr.esp)
+  -> tela: Desktop completo (papel de parede, barra de tarefas,
+           bandeja, relógio/calendário, notificações, mouse, ícone de app)
+  -> /usr/aplicativos/configuracoes.app (app separado, abre ao clicar)</code></pre>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <h2>Desktop Environment (DE)</h2>
+      <p>Embutido no <code>usr.esp</code> (mesmo binário), iniciado após a logo (3 segundos). Primeiro app: <strong>Configurações</strong> (<code>.app</code> separado).</p>
+      <ul>
+        <li>Inicialização do ambiente de trabalho e sessão gráfica.</li>
+        <li>Papel de parede (<code>logo.png</code>) e área de trabalho com ícone de app (Configurações).</li>
+        <li>Barra de tarefas, menu iniciar, bandeja do sistema, relógio e calendário.</li>
+        <li>Notificações visuais, aparência e atalhos globais.</li>
+        <li>Integração com WM, IM, EM e UI Framework; mouse/teclado PS/2.</li>
+      </ul>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <h2>Aplicativos (.app) / Padrão de janelas</h2>
+      <p>Padrão de aplicativos separado do <code>usr.esp</code>: binários <code>.app</code> em <code>/usr/aplicativos/</code>.</p>
+      <ul>
+        <li><strong>Configurações</strong> (<code>configuracoes.app</code>) — primeiro app do sistema.</li>
+        <li>Ícone na área de trabalho; clique para abrir.</li>
+        <li>App separado (não embutido no <code>usr.esp</code>).</li>
+        <li>Padrão do sistema: <code>usr/sistema/janela_padrao.rs</code> (min/max/fechar, redimensionar, slots na barra, máx. 4 janelas).</li>
+      </ul>
     </section>
 
     <section class="card" style="margin-top:16px;">
@@ -204,8 +221,17 @@
     ├── usr.esp               # espaço de usuário (3º estágio)
     ├── bibliotecas/
     │   ├── rge.bib           # biblioteca gráfica RGE (separada)
+    │   ├── il.bib            # Image Library IL (separada)
+    │   ├── fl.bib            # Font Library FL (separada)
     │   ├── dm.bib            # Display Manager DM (separado)
-    │   └── wm.bib            # Window Manager WM (separado)
+    │   ├── wm.bib            # Window Manager WM (separado)
+    │   ├── im.bib            # Input Manager IM (separado)
+    │   ├── em.bib            # Event Manager EM (separado)
+    │   └── ui.bib            # UI Framework UI (separado)
+    ├── imagens/
+    │   └── logo.png          # imagem exibida pela IL
+    ├── aplicativos/
+    │   └── configuracoes.app # app Configurações (separado, padrão .app)
     └── drivers/
         ├── ps_teclado.dr     # driver PS/2 teclado (separado)
         ├── ps_mouse.dr       # driver PS/2 mouse (separado)
@@ -220,7 +246,7 @@ qemu-system-x86_64 -bios /usr/share/OVMF/OVMF_CODE.fd -cdrom RustOS-Beta.iso</co
       <p style="margin-top:10px;">Cada componente tem sua própria pasta <code>cargos/</code> e <code>restos/</code> (em <code>restos/</code> fica só o binário gerado daquele componente).</p>
     </section>
 
-    <p class="footer">RustOS Beta v0.2 mai8 — bootloader + Kerma (GOP) + USR + RGE (rge.bib) + IL (il.bib) + FL (fl.bib) + DM (dm.bib) + WM (wm.bib) + IM (im.bib) + EM (em.bib) + UI (ui.bib) + PS/2 teclado/mouse + driver de vídeo (video.dr) + IPC. Licença: view-only (sem modificação).</p>
+    <p class="footer">RustOS Beta v0.2 mai9 — bootloader + Kerma (GOP) + USR + DE (Desktop Environment) + RGE/IL/FL/DM/WM/IM/EM/UI (.bib) + PS/2 + driver de vídeo (.dr) + IPC. Licença: view-only (sem modificação).</p>
   </main>
 </body>
 </html>

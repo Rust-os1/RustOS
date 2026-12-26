@@ -4,21 +4,16 @@
 //! - Faz a conversa IPC com o Kerma (silencioso).
 //! - Carrega a biblioteca gráfica RGE SEPARADA (/usr/bibliotecas/rge.bib) e a inicializa.
 //! - Carrega a biblioteca Image Library IL SEPARADA (/usr/bibliotecas/il.bib) e exibe a logo.
-//! - Aguarda 3 segundos e carrega a biblioteca Font Library FL SEPARADA (/usr/bibliotecas/fl.bib) (renderiza a frase do sistema).
-//! - Carrega a biblioteca Display Manager DM SEPARADA (/usr/bibliotecas/dm.bib) e a inicializa.
-//! - Carrega a biblioteca Window Manager WM SEPARADA (/usr/bibliotecas/wm.bib) e a inicializa.
-//! - Carrega a biblioteca Input Manager IM SEPARADA (/usr/bibliotecas/im.bib) e a inicializa.
-//! - Carrega a biblioteca Event Manager EM SEPARADA (/usr/bibliotecas/em.bib) e a inicializa.
-//! - Carrega a biblioteca UI Framework UI SEPARADA (/usr/bibliotecas/ui.bib) e a inicializa.
+//! - Aguarda 3 segundos e carrega o Desktop Environment (DE) (embutido no usr.esp).
+//! - O DE carrega/integra FL, DM, WM, PS/2, IM, EM, UI e exibe a interface completa.
 //! - Carrega o driver PS/2 teclado SEPARADO (/usr/drivers/ps_teclado.dr) e o inicializa.
 //! - Carrega o driver PS/2 mouse SEPARADO (/usr/drivers/ps_mouse.dr) e o inicializa.
-//! - Localiza e inicia o driver de vídeo SEPARADO (/usr/drivers/video.dr).
-//!   Os drivers NÃO estão embutidos no usr.esp: são binários próprios carregados em runtime.
-//! - O GOP pertence ao Kerma; o desenho é feito pelo driver de vídeo.
+//! - O GOP pertence ao Kerma; o desenho é feito pelo DE/driver de vídeo via handoff.
 
 #![no_main]
 #![no_std]
 #![allow(dead_code)]
+#![allow(unsafe_op_in_unsafe_fn)]
 
 extern crate alloc;
 
@@ -30,6 +25,7 @@ mod rustfs;
 mod ponte;
 mod rustfs_montagem;
 mod tela;
+mod de;
 
 use uefi::prelude::*;
 
@@ -130,11 +126,39 @@ fn main() -> Status {
         }
     }
 
-    // Exibe a imagem/mensagem por 3 segundos e depois segue para a tela com a frase.
+    // Exibe a imagem/mensagem por 3 segundos e depois carrega o Desktop Environment (DE).
     boot::stall(core::time::Duration::from_secs(3));
 
+    // Carrega ícone embutido dentro do configuracoes.app (padrão: ícone fica dentro do .app).
+    // O app embute um blob RGBA 48x48 com marcador RAPPICON48RGBA.
+    #[repr(C)] #[derive(Clone, Copy)]
+    struct IconInfo { magic:u32, largura:u32, altura:u32, pixels_ptr:u64, pixels_len:u32, reserved:u32 }
+    let app = volume.buscar(b"APLICATIVOS/CONFIGURACOES.APP")
+        .or_else(|| volume.buscar(b"APLICATIVOS/CONFIGURAC.APP"))
+        .or_else(|| volume.buscar(b"APLICATIVOS/CONF.APP"));
+    if let Some(app) = app {
+        let bytes = &app.dados;
+        let marker: [u8;16] = *b"RAPPICON48RGBA\0\0";
+        let mut i: usize = 0;
+        while i + 28 <= bytes.len() {
+            if bytes[i..i+16] == marker {
+                let w = u32::from_le_bytes([bytes[i+16],bytes[i+17],bytes[i+18],bytes[i+19]]);
+                let h = u32::from_le_bytes([bytes[i+20],bytes[i+21],bytes[i+22],bytes[i+23]]);
+                let len = u32::from_le_bytes([bytes[i+24],bytes[i+25],bytes[i+26],bytes[i+27]]) as usize;
+                let data_off = i + 28;
+                if data_off + len <= bytes.len() && w > 0 && h > 0 {
+                    let ptr = unsafe { bytes.as_ptr().add(data_off) } as u64;
+                    let icon = IconInfo { magic: 0x4943_4F4E, largura: w, altura: h, pixels_ptr: ptr, pixels_len: len as u32, reserved: 0 };
+                    unsafe { core::ptr::write_volatile(0x0020_E000 as *mut IconInfo, icon); }
+                }
+                break;
+            }
+            i += 1;
+        }
+    }
+
     // 5) Carrega e inicializa a biblioteca Font Library (fl.bib) separada.
-    //    A FL renderiza em buffer offscreen e disponibiliza; o usr.esp (maestro) blita na tela.
+    //    A FL renderiza em buffer offscreen e disponibiliza; o DE/maestro pode usar.
     if let Some(arq) = volume.buscar(b"BIBLIOTECAS/FL.BIB") {
         let buf: &[u8] = &arq.dados;
         if let Ok(image) = boot::load_image(
@@ -144,39 +168,8 @@ fn main() -> Status {
             let _ = boot::start_image(image);
         }
     }
-    // Maestro (usr.esp): blita o buffer de texto renderizado pela FL no framebuffer.
-    #[repr(C)]
-    #[derive(Clone, Copy)]
-    struct FlInfo { magic:u32,versao:u32,inicializada:u32,fontes_carregadas:u32,familias:u32,glifos_cache:u32,tamanho_padrao:u32,unicode_suportado:u32,antialiasing:u32,fallback_ativo:u32,frase_desenhada:u32,buffer_ptr:u64,buffer_len:u32,largura:u32,altura:u32,stride:u32,bpp:u32,formato:u32 }
-    let fl_info = unsafe { core::ptr::read_volatile(0x0020_B000 as *const FlInfo) };
-    if fl_info.magic == 0x464C_3031 && fl_info.buffer_ptr != 0 && fl_info.buffer_len > 0 {
-        if let Some(fb) = unsafe { crate::video::obter() } {
-            let src = unsafe { core::slice::from_raw_parts(fl_info.buffer_ptr as *const u8, fl_info.buffer_len as usize) };
-            let h = core::cmp::min(fl_info.altura, fb.altura);
-            let w = core::cmp::min(fl_info.largura, fb.largura);
-            let bpp = core::cmp::min(fl_info.bpp, fb.bytes_por_pixel) as usize;
-            let mut y=0u32;
-            while y < h {
-                let mut x=0u32;
-                while x < w {
-                    let so = ((y*fl_info.stride + x) * fl_info.bpp) as usize;
-                    let doff = ((y*fb.stride_pixels + x) * fb.bytes_por_pixel) as usize;
-                    if so + bpp <= src.len() {
-                        unsafe {
-                            let dst = (fb.fb_base as usize + doff) as *mut u8;
-                            let mut i=0usize; while i < bpp { core::ptr::write_volatile(dst.add(i), src[so+i]); i+=1; }
-                        }
-                    }
-                    x+=1;
-                }
-                y+=1;
-            }
-        }
-    }
 
-    // 4) Carrega e inicializa a biblioteca Display Manager (dm.bib) separada.
-    //    A biblioteca NÃO está embutida no usr.esp: é um binário próprio carregado em runtime.
-    //    Ela inicializa por debaixo dos panos e retorna (desenho da tela continua igual).
+    // 6) Carrega e inicializa a biblioteca Display Manager (dm.bib) separada.
     if let Some(arq) = volume.buscar(b"BIBLIOTECAS/DM.BIB") {
         let buf: &[u8] = &arq.dados;
         if let Ok(image) = boot::load_image(
@@ -187,9 +180,7 @@ fn main() -> Status {
         }
     }
 
-    // 5) Carrega e inicializa a biblioteca Window Manager (wm.bib) separada.
-    //    A biblioteca NÃO está embutida no usr.esp: é um binário próprio carregado em runtime.
-    //    Ela gerencia janelas por debaixo dos panos e retorna (sem desenhar na tela).
+    // 7) Carrega e inicializa a biblioteca Window Manager (wm.bib) separada.
     if let Some(arq) = volume.buscar(b"BIBLIOTECAS/WM.BIB") {
         let buf: &[u8] = &arq.dados;
         if let Ok(image) = boot::load_image(
@@ -200,8 +191,7 @@ fn main() -> Status {
         }
     }
 
-    // 6) Carrega e inicializa o driver PS/2 teclado separado (ps_teclado.dr).
-    //    Driver próprio, não embutido no usr.esp. Inicializa por debaixo dos panos e retorna.
+    // 8) Carrega e inicializa os drivers PS/2 separados (teclado/mouse).
     if let Some(arq) = volume.buscar(b"DRIVERS/PS_TECLADO.DR") {
         let buf: &[u8] = &arq.dados;
         if let Ok(image) = boot::load_image(
@@ -211,9 +201,6 @@ fn main() -> Status {
             let _ = boot::start_image(image);
         }
     }
-
-    // 7) Carrega e inicializa o driver PS/2 mouse separado (ps_mouse.dr).
-    //    Driver próprio, não embutido no usr.esp. Inicializa por debaixo dos panos e retorna.
     if let Some(arq) = volume.buscar(b"DRIVERS/PS_MOUSE.DR") {
         let buf: &[u8] = &arq.dados;
         if let Ok(image) = boot::load_image(
@@ -224,9 +211,7 @@ fn main() -> Status {
         }
     }
 
-    // 8) Carrega e inicializa a biblioteca Input Manager (im.bib) separada.
-    //    A biblioteca NÃO está embutida no usr.esp: é um binário próprio carregado em runtime.
-    //    Ela gerencia entrada por debaixo dos panos e retorna (sem desenhar na tela).
+    // 9) Carrega e inicializa Input Manager (im.bib).
     if let Some(arq) = volume.buscar(b"BIBLIOTECAS/IM.BIB") {
         let buf: &[u8] = &arq.dados;
         if let Ok(image) = boot::load_image(
@@ -237,9 +222,7 @@ fn main() -> Status {
         }
     }
 
-    // 9) Carrega e inicializa a biblioteca Event Manager (em.bib) separada.
-    //    A biblioteca NÃO está embutida no usr.esp: é um binário próprio carregado em runtime.
-    //    Ela gerencia eventos por debaixo dos panos e retorna (sem desenhar na tela).
+    // 10) Carrega e inicializa Event Manager (em.bib).
     if let Some(arq) = volume.buscar(b"BIBLIOTECAS/EM.BIB") {
         let buf: &[u8] = &arq.dados;
         if let Ok(image) = boot::load_image(
@@ -250,9 +233,7 @@ fn main() -> Status {
         }
     }
 
-    // 10) Carrega e inicializa a biblioteca UI Framework (ui.bib) separada.
-    //     A biblioteca NÃO está embutida no usr.esp: é um binário próprio carregado em runtime.
-    //     Ela inicializa o framework de UI por debaixo dos panos e retorna (sem desenhar na tela).
+    // 11) Carrega e inicializa UI Framework (ui.bib).
     if let Some(arq) = volume.buscar(b"BIBLIOTECAS/UI.BIB") {
         let buf: &[u8] = &arq.dados;
         if let Ok(image) = boot::load_image(
@@ -263,23 +244,14 @@ fn main() -> Status {
         }
     }
 
-    // 11) Carrega e inicia o driver de vídeo separado (video.dr) a partir de /usr/drivers.
-    //     O driver é um binário independente, não embutido no usr.esp.
-    if let Some(arq) = volume.buscar(b"DRIVERS/VIDEO.DR") {
-        let buf: &[u8] = &arq.dados;
-        if let Ok(image) = boot::load_image(
-            boot::image_handle(),
-            boot::LoadImageSource::FromBuffer { buffer: buf, file_path: None },
-        ) {
-            let _ = boot::start_image(image);
-            // se o driver retornar, cai no fallback abaixo
-        }
-    }
+    // 12) Inicia o Desktop Environment (DE) embutido no usr.esp.
+    //     O DE integra as bibliotecas/drivers e exibe a interface completa.
+    de::iniciar(&volume);
 
-    // Fallback mínimo (sem driver): usa handoff do Kerma apenas para não ficar em tela preta.
+    // Fallback mínimo (se o DE não puder iniciar).
     if let Some(mut c) = tela::abrir_conso_do_handoff() {
         c.limpar();
-        let _ = c.escrever("RustOS Beta v0.2 mai8", 10, 10);
+        let _ = c.escrever("RustOS Beta v0.2 mai9", 10, 10);
     }
 
     loop { core::hint::spin_loop(); }

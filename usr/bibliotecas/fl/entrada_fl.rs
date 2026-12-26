@@ -27,7 +27,7 @@
 //! 23. Gerenciamento de fontes do sistema.
 //! 24. Disponibilização de fontes para o UI Framework.
 //!
-//! A frase do sistema "RustOS Beta v0.2 mai8" é renderizada por esta biblioteca.
+//! A frase do sistema "RustOS Beta v0.2 mai9" é renderizada por esta biblioteca.
 
 #![no_main]
 #![no_std]
@@ -94,7 +94,7 @@ fn main() -> Status {
         let bg = crate::renderizador::Cor::rgb(0,0,0);
         let fg = crate::renderizador::Cor::rgb(255,255,255);
         r.limpar(bg);
-        r.desenhar_texto("RustOS Beta v0.2 mai8", 10, 10, fg);
+        r.desenhar_texto("RustOS Beta v0.2 mai9", 10, 10, fg);
         fl.cache = r.cache;
         fl.metricas = r.metricas;
         fl.frase_desenhada = true;

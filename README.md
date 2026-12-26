@@ -1,23 +1,23 @@
-# RustOS Beta v0.2 mai8
+# RustOS Beta v0.2 mai9
 
-Bem-vindo ao projeto **RustOS Beta v0.2 mai8**.
+Bem-vindo ao projeto **RustOS Beta v0.2 mai9**.
 
 Nesta etapa o projeto tem três espaços, todos em Rust:
 
 1. **Bootloader (primeiro espaço)** — `EFI/BOOT/BOOTX64.EFI` (UEFI), mostra a mensagem inicial, aguarda 3 segundos e carrega o `kerma.r`.
 2. **Kerma (segundo espaço / microkernel)** — `kerma.r` (100% Rust), inicializa memória, configura a ponte IPC (mensagens, portas, PID, permissões), abre o **GOP** (dono exclusivo do GOP), publica o **handoff de framebuffer** para o userspace, aguarda 3 segundos e transfere o controle para `usr.esp`.
-3. **USR (terceiro espaço / espaço de usuário)** — `usr/usr.esp` (100% Rust), monta o RustFS em RAM, troca mensagens IPC com o Kerma (silencioso), **carrega a biblioteca gráfica RGE separada** `rge.bib` (`/usr/bibliotecas/rge.bib`), **carrega a Image Library IL separada** `il.bib` (`/usr/bibliotecas/il.bib`) para exibir `usr/imagens/logo.png`, aguarda 3 segundos, **carrega a biblioteca de fontes FL separada** `fl.bib` (`/usr/bibliotecas/fl.bib`, renderiza a frase do sistema), **carrega a biblioteca Display Manager DM separada** `dm.bib` (`/usr/bibliotecas/dm.bib`), **carrega a biblioteca Window Manager WM separada** `wm.bib` (`/usr/bibliotecas/wm.bib`), **carrega a biblioteca Input Manager IM separada** `im.bib` (`/usr/bibliotecas/im.bib`), **carrega a biblioteca Event Manager EM separada** `em.bib` (`/usr/bibliotecas/em.bib`), **carrega a biblioteca UI Framework UI separada** `ui.bib` (`/usr/bibliotecas/ui.bib`) e **carrega/inicia os drivers separados** `ps_teclado.dr`, `ps_mouse.dr` e `video.dr` (`/usr/drivers/`) (binários próprios — **não embutidos no `usr.esp`**). O driver de vídeo usa o handoff do Kerma (**sem GOP no userspace**).
+3. **USR (terceiro espaço / espaço de usuário)** — `usr/usr.esp` (100% Rust), monta o RustFS em RAM, troca mensagens IPC com o Kerma (silencioso), **carrega a biblioteca gráfica RGE separada** `rge.bib` (`/usr/bibliotecas/rge.bib`), **carrega a Image Library IL separada** `il.bib` (`/usr/bibliotecas/il.bib`) para exibir `usr/imagens/logo.png`, aguarda 3 segundos, e então carrega **FL/DM/WM/PS2/IM/EM/UI** (bibliotecas/drivers separados) e inicia o **Desktop Environment (DE)** embutido no próprio `usr.esp` (mesmo binário). O DE integra as bibliotecas e mostra a interface completa (papel de parede, barra de tarefas, menu iniciar, bandeja, relógio/calendário, notificações, mouse). O driver de vídeo usa o handoff do Kerma (**sem GOP no userspace**).
 
 ## Fluxo de boot
 
 ```text
 UEFI -> EFI/BOOT/BOOTX64.EFI  (espera 3s)
      -> kerma.r               (memória + IPC + GOP/handoff de vídeo, espera 3s)
-     -> usr/usr.esp           (MAESTRO: monta RustFS + IPC + carrega RGE + exibe logo via IL + espera 3s + carrega FL/DM/WM/PS2/IM/EM/UI + carrega/usa driver de vídeo)
+     -> usr/usr.esp           (MAESTRO: monta RustFS + IPC + carrega RGE + exibe logo via IL + espera 3s)
      -> rge.bib               (biblioteca gráfica separada: inicializa RGE por debaixo dos panos e retorna ao usr.esp)
      -> il.bib                (Image Library separada: decodifica e exibe usr/imagens/logo.png e retorna ao usr.esp)
      -> (espera 3 segundos)
-     -> fl.bib                (Font Library separada: renderiza a frase em buffer offscreen e disponibiliza ao usr.esp (maestro), que blita na tela)
+     -> fl.bib                (Font Library separada: carrega/integra fontes)
      -> dm.bib                (Display Manager separado: inicializa por debaixo dos panos e retorna ao usr.esp)
      -> wm.bib                (Window Manager separado: gerencia janelas por debaixo dos panos e retorna ao usr.esp)
      -> ps_teclado.dr         (driver PS/2 teclado separado: inicializa por debaixo dos panos e retorna ao usr.esp)
@@ -25,15 +25,14 @@ UEFI -> EFI/BOOT/BOOTX64.EFI  (espera 3s)
      -> im.bib                (Input Manager separado: gerencia entrada por debaixo dos panos e retorna ao usr.esp)
      -> em.bib                (Event Manager separado: gerencia eventos por debaixo dos panos e retorna ao usr.esp)
      -> ui.bib                (UI Framework separado: inicializa componentes/UI por debaixo dos panos e retorna ao usr.esp)
-     -> video.dr              (driver separado: desenha via framebuffer/handoff e permanece ativo)
-     -> usr/usr.esp           (retoma controle e permanece em execução)
-     -> tela: "RustOS Beta v0.2 mai8" (renderizado pela FL/fl.bib no userspace)
+     -> DE (Desktop Environment) (embutido no usr.esp: papel de parede, barra de tarefas, menu iniciar, bandeja, relógio, notificações, mouse)
+     -> tela: Desktop do RustOS (interface completa)
 ```
 
 Mensagem inicial do bootloader:
 
 ```text
-Iniciar Rust mai8
+Iniciar Rust mai9
 ```
 
 ## Vídeo: GOP no Kerma + driver no userspace
@@ -72,7 +71,7 @@ Biblioteca de fontes do sistema: **Font Library (FL)**.
 
 - Arquivo próprio/separado: `usr/bibliotecas/fl/` (crate/bin próprio).
 - Artefato na ISO: `/usr/bibliotecas/fl.bib` (**não embutido no `usr.esp`**).
-- O `usr.esp` carrega e inicializa a FL em runtime; a FL renderiza a frase `RustOS Beta v0.2 mai8` em buffer offscreen (usr.esp maestro blita).
+- O `usr.esp` carrega e inicializa a FL em runtime; a FL renderiza a frase `RustOS Beta v0.2 mai9` em buffer offscreen (usr.esp maestro blita).
 
 Responsabilidades da FL:
 1. Carregamento de arquivos de fontes.
@@ -271,6 +270,32 @@ Responsabilidades da UI:
 23. Gerenciamento de eventos dos componentes.
 25. Gerenciamento de hierarquia de componentes.
 
+## Desktop Environment (DE) — embutido no `usr.esp`
+
+O **Desktop Environment (DE)** roda dentro do próprio `usr.esp` (mesmo binário), após a exibição da logo (3 segundos). Ele usa as bibliotecas/drivers carregados e monta a interface completa do sistema.
+
+Responsabilidades do DE:
+1. Inicialização do ambiente de trabalho.
+2. Gerenciamento da área de trabalho.
+3. Exibição do papel de parede (`logo.png`).
+4. Gerenciamento de ícones da área de trabalho (nenhum por enquanto).
+5. Gerenciamento de atalhos.
+6. Gerenciamento da barra de tarefas.
+7. Gerenciamento do menu iniciar.
+8. Gerenciamento da bandeja do sistema.
+9. Exibição de relógio e calendário.
+10. Gerenciamento de notificações visuais.
+13. Gerenciamento de sessões gráficas.
+14. Gerenciamento de aparência do ambiente.
+15. Integração com o Window Manager (WM).
+16. Integração com o Input Manager (IM).
+17. Integração com o Event Manager (EM).
+18. Integração com o UI Framework (UI).
+19. Gerenciamento de atalhos globais.
+20. Inicialização dos componentes visuais do desktop.
+
+Estado atual: primeiro aplicativo do sistema (**Configurações**, `.app` separado) com ícone na área de trabalho.
+
 Capacidades do driver (`video.dr`):
 1. Detecção de dispositivos gráficos (PCI)
 2. Identificação do fabricante e modelo da GPU
@@ -297,6 +322,20 @@ Capacidades do driver (`video.dr`):
 23. Gerenciamento de erros e recuperação da GPU
 24. Detecção de remoção e conexão de dispositivos gráficos
 25. Comunicação com o subsistema gráfico do sistema operacional
+
+## Sistema de Janelas/Apps (padrão do sistema)
+
+- Módulo de sistema: `usr/sistema/janela_padrao.rs` (padrão reutilizável para futuros apps).
+- Padrão: minimizar/maximizar/fechar, arrastar, redimensionar, slots na barra por janela, múltiplas janelas (`MAX_JANELAS_APP = 4`) e aviso `NO MAXIMO 4 JANELAS`. Conteúdo se adapta ao redimensionamento (helpers no padrão do sistema).
+
+## Aplicativos (.app) — separados do `usr.esp`
+
+Padrão de aplicativos do RustOS: arquivos **`.app`** (binários UEFI separados), sempre **fora do `usr.esp`**.
+
+- Local na ISO: `/usr/aplicativos/`
+- Primeiro app: **Configurações** (`usr/aplicativos/configuracoes.app`)
+- O DE mostra o ícone na área de trabalho e inicia o app ao clicar (carrega e executa o binário separado).
+- O app Configurações abre uma janela simples com opções básicas (tema/info) e fecha com `ESC` ou no botão `X`.
 
 ## Ponte IPC (Kerma <-> USR)
 
@@ -336,6 +375,8 @@ RustOS-Beta.iso
     │   └── ui.bib            # UI Framework UI (separado, não embutido no usr.esp)
     ├── imagens/
     │   └── logo.png          # imagem exibida pela IL
+    ├── aplicativos/
+    │   └── configuracoes.app # aplicativo Configurações (separado, padrão .app)
     └── drivers/
         ├── ps_teclado.dr     # driver PS/2 teclado (separado)
         ├── ps_mouse.dr       # driver PS/2 mouse (separado)

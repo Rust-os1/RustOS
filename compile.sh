@@ -47,9 +47,12 @@ trap cleanup EXIT
 (cd usr/drivers/ps_teclado && CARGO_TARGET_DIR="$TMP_TARGET/ps_teclado" cargo build --target x86_64-unknown-uefi)
 (cd usr/drivers/ps_mouse && CARGO_TARGET_DIR="$TMP_TARGET/ps_mouse" cargo build --target x86_64-unknown-uefi)
 
+# Aplicativos (.app) - separados do usr.esp
+(cd usr/aplicativos/configuracoes && CARGO_TARGET_DIR="$TMP_TARGET/configuracoes" cargo build --target x86_64-unknown-uefi)
+
 # 2. Guardar apenas o binário gerado de cada componente na sua pasta restos/.
-mkdir -p bootloader/restos kerma/restos usr/restos usr/drivers/video/restos usr/drivers/ps_teclado/restos usr/drivers/ps_mouse/restos usr/bibliotecas/rge/restos usr/bibliotecas/fl/restos usr/bibliotecas/dm/restos usr/bibliotecas/wm/restos usr/bibliotecas/im/restos usr/bibliotecas/em/restos usr/bibliotecas/ui/restos usr/bibliotecas/il/restos
-rm -f bootloader/restos/* kerma/restos/* usr/restos/* usr/drivers/video/restos/* usr/drivers/ps_teclado/restos/* usr/drivers/ps_mouse/restos/* usr/bibliotecas/rge/restos/* usr/bibliotecas/fl/restos/* usr/bibliotecas/dm/restos/* usr/bibliotecas/wm/restos/* usr/bibliotecas/im/restos/* usr/bibliotecas/em/restos/* usr/bibliotecas/ui/restos/* usr/bibliotecas/il/restos/*
+mkdir -p bootloader/restos kerma/restos usr/restos usr/drivers/video/restos usr/drivers/ps_teclado/restos usr/drivers/ps_mouse/restos usr/bibliotecas/rge/restos usr/bibliotecas/fl/restos usr/bibliotecas/dm/restos usr/bibliotecas/wm/restos usr/bibliotecas/im/restos usr/bibliotecas/em/restos usr/bibliotecas/ui/restos usr/bibliotecas/il/restos usr/aplicativos/configuracoes/restos
+rm -f bootloader/restos/* kerma/restos/* usr/restos/* usr/drivers/video/restos/* usr/drivers/ps_teclado/restos/* usr/drivers/ps_mouse/restos/* usr/bibliotecas/rge/restos/* usr/bibliotecas/fl/restos/* usr/bibliotecas/dm/restos/* usr/bibliotecas/wm/restos/* usr/bibliotecas/im/restos/* usr/bibliotecas/em/restos/* usr/bibliotecas/ui/restos/* usr/bibliotecas/il/restos/* usr/aplicativos/configuracoes/restos/*
 cp "$TMP_TARGET/bootloader/x86_64-unknown-uefi/debug/rustos.efi" bootloader/restos/rustos.efi
 cp "$TMP_TARGET/kerma/x86_64-unknown-uefi/debug/kerma.efi" kerma/restos/kerma.efi
 cp "$TMP_TARGET/usr/x86_64-unknown-uefi/debug/usr.efi" usr/restos/usr.efi
@@ -64,6 +67,7 @@ cp "$TMP_TARGET/wm/x86_64-unknown-uefi/debug/wm.efi" usr/bibliotecas/wm/restos/w
 cp "$TMP_TARGET/im/x86_64-unknown-uefi/debug/im.efi" usr/bibliotecas/im/restos/im.efi
 cp "$TMP_TARGET/em/x86_64-unknown-uefi/debug/em.efi" usr/bibliotecas/em/restos/em.efi
 cp "$TMP_TARGET/ui/x86_64-unknown-uefi/debug/ui.efi" usr/bibliotecas/ui/restos/ui.efi
+cp "$TMP_TARGET/configuracoes/x86_64-unknown-uefi/debug/configuracoes.efi" usr/aplicativos/configuracoes/restos/configuracoes.efi
 
 # 3. Caminhos dos binários finais (origem).
 BOOT_EFI="bootloader/restos/rustos.efi"
@@ -80,12 +84,13 @@ WM_EFI="usr/bibliotecas/wm/restos/wm.efi"
 IM_EFI="usr/bibliotecas/im/restos/im.efi"
 EM_EFI="usr/bibliotecas/em/restos/em.efi"
 UI_EFI="usr/bibliotecas/ui/restos/ui.efi"
+CONFIGURACOES_EFI="usr/aplicativos/configuracoes/restos/configuracoes.efi"
 
 # 4. Artefatos gerados em suas pastas de origem.
-mkdir -p usr/drivers usr/bibliotecas
+mkdir -p usr/drivers usr/bibliotecas usr/aplicativos
 # Limpa artefatos antigos gerados (rastros de renomeações/versões antigas)
 rm -f bootloader/BOOTX64.EFI kerma/kerma.r usr/usr.esp
-rm -f usr/drivers/*.dr usr/bibliotecas/*.bib
+rm -f usr/drivers/*.dr usr/bibliotecas/*.bib usr/aplicativos/*.app
 cp "$BOOT_EFI" bootloader/BOOTX64.EFI
 cp "$KERMA_EFI" kerma/kerma.r
 cp "$USR_EFI" usr/usr.esp
@@ -100,11 +105,12 @@ cp "$WM_EFI" usr/bibliotecas/wm.bib
 cp "$IM_EFI" usr/bibliotecas/im.bib
 cp "$EM_EFI" usr/bibliotecas/em.bib
 cp "$UI_EFI" usr/bibliotecas/ui.bib
+cp "$CONFIGURACOES_EFI" usr/aplicativos/configuracoes.app
 
 # 5. Preparar o diretório da ISO (conteúdo real/visível).
 TMP_DIR="$(mktemp -d)"
 ISO_DIR="$TMP_DIR/iso_root"
-mkdir -p "$ISO_DIR/usr/drivers" "$ISO_DIR/usr/bibliotecas" "$ISO_DIR/usr/imagens"
+mkdir -p "$ISO_DIR/usr/drivers" "$ISO_DIR/usr/bibliotecas" "$ISO_DIR/usr/imagens" "$ISO_DIR/usr/aplicativos"
 
 # 6. Criar rust.img (visível) com apenas o bootloader (tamanho mínimo).
 ESP="$ISO_DIR/rust.img"
@@ -142,7 +148,10 @@ cp "$UI_EFI" "$ISO_DIR/usr/bibliotecas/ui.bib"
 # 11. Copiar imagens para /usr/imagens na ISO.
 cp "usr/imagens/logo.png" "$ISO_DIR/usr/imagens/logo.png"
 
-# 12. Criar a ISO final.
+# 12. Copiar aplicativos (.app) para /usr/aplicativos na ISO.
+cp "$CONFIGURACOES_EFI" "$ISO_DIR/usr/aplicativos/configuracoes.app"
+
+# 13. Criar a ISO final.
 xorriso -as mkisofs \
   -R -J -V RUSTOS -iso-level 3 \
   -e /rust.img -no-emul-boot \
